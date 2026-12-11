@@ -15,6 +15,7 @@
       8. 托盘图标包数量与配色表一致
       9. Markdown 相对链接可达
      10. tasks.md 状态词合法
+     11. Rust 源文件括号平衡（跳过注释/字符串/字符字面量）
 
 .EXAMPLE
     pwsh -File scripts/preflight.ps1
@@ -32,6 +33,67 @@ function Fail([string]$message) { $failures.Add($message) }
 function Warn([string]$message) { $warnings.Add($message) }
 
 function Get-TextFile([string]$path) { [System.IO.File]::ReadAllText($path) }
+
+# 括号平衡检查：跳过注释、字符串、raw string、字符字面量，返回错误描述或 $null。
+function Test-BracketBalance([string]$text) {
+    $stack = [System.Collections.Generic.Stack[char]]::new()
+    $i = 0
+    $n = $text.Length
+    while ($i -lt $n) {
+        $c = $text[$i]
+        if ($c -eq '/' -and $i + 1 -lt $n -and $text[$i + 1] -eq '/') {
+            while ($i -lt $n -and $text[$i] -ne "`n") { $i++ }
+            continue
+        }
+        if ($c -eq '/' -and $i + 1 -lt $n -and $text[$i + 1] -eq '*') {
+            $i += 2
+            while ($i + 1 -lt $n -and -not ($text[$i] -eq '*' -and $text[$i + 1] -eq '/')) { $i++ }
+            $i += 2
+            continue
+        }
+        if ($c -eq 'r' -and $i + 1 -lt $n -and ($text[$i + 1] -eq '"' -or $text[$i + 1] -eq '#')) {
+            $j = $i + 1
+            $hashes = 0
+            while ($j -lt $n -and $text[$j] -eq '#') { $hashes++; $j++ }
+            if ($j -lt $n -and $text[$j] -eq '"') {
+                $closing = '"' + ('#' * $hashes)
+                $found = $text.IndexOf($closing, $j + 1)
+                $i = if ($found -lt 0) { $n } else { $found + $closing.Length }
+                continue
+            }
+        }
+        if ($c -eq '"') {
+            $i++
+            while ($i -lt $n -and $text[$i] -ne '"') {
+                if ($text[$i] -eq '\') { $i++ }
+                $i++
+            }
+            $i++
+            continue
+        }
+        if ($c -eq "'" -and $i + 2 -lt $n) {
+            if ($text[$i + 2] -eq "'") { $i += 3; continue }
+            if ($text[$i + 1] -eq '\') {
+                $i += 2
+                while ($i -lt $n -and $text[$i] -ne "'") { $i++ }
+                $i++
+                continue
+            }
+        }
+        if ($c -eq '{' -or $c -eq '(' -or $c -eq '[') {
+            $stack.Push($c)
+        }
+        elseif ($c -eq '}' -or $c -eq ')' -or $c -eq ']') {
+            if ($stack.Count -eq 0) { return "第 $($i) 个字符处出现多余的 $c" }
+            $open = $stack.Pop()
+            $matched = ($open -eq '{' -and $c -eq '}') -or ($open -eq '(' -and $c -eq ')') -or ($open -eq '[' -and $c -eq ']')
+            if (-not $matched) { return "第 $($i) 个字符处 $open 与 $c 不匹配" }
+        }
+        $i++
+    }
+    if ($stack.Count -gt 0) { return "文件结尾仍有未闭合的 $($stack.Peek())" }
+    return $null
+}
 
 # 1 必需文件
 $required = @(
@@ -170,6 +232,12 @@ if (Test-Path $tasksPath) {
             Fail "tasks.md 中 $($row.Groups[1].Value) 状态词非法：$($row.Groups[2].Value)"
         }
     }
+}
+
+# 11 括号平衡
+foreach ($file in $rustFiles) {
+    $problem = Test-BracketBalance (Get-TextFile $file.FullName)
+    if ($problem) { Fail "$($file.FullName.Substring($root.Length + 1)) 括号不平衡：$problem" }
 }
 
 # 汇总
