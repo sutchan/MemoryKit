@@ -1,5 +1,9 @@
 //! 优化引擎：把“配置 + 平台能力”编排成一次可审计的优化动作。
 
+pub use helpers::options_with_exclusions;
+
+mod helpers;
+
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
@@ -7,13 +11,11 @@ use crate::config::Config;
 use crate::error::Result;
 use crate::log_info;
 use crate::platform::Platform;
-use crate::rules::ExclusionRules;
 use crate::types::{
     MemorySnapshot, OptimizeFailure, OptimizeOptions, OptimizeReport, ProcessStats,
 };
 
-/// 报告中最多保留的失败明细条数（对应旧版“操作数超过 512 崩溃”的教训）。
-const MAX_FAILURES: usize = 32;
+use helpers::push_failure;
 
 /// 优化引擎。
 pub struct Engine {
@@ -211,30 +213,6 @@ impl Engine {
                 }
             }
         }
-    }
-}
-
-fn push_failure(
-    failures: &mut Vec<OptimizeFailure>,
-    pid: u32,
-    name: &str,
-    err: &crate::error::Error,
-) {
-    if failures.len() >= MAX_FAILURES {
-        return;
-    }
-    failures.push(OptimizeFailure {
-        pid,
-        name: name.to_string(),
-        reason: err.user_message(),
-    });
-}
-
-/// 便于上层构造只带排除规则的参数。
-pub fn options_with_exclusions(raw: &str) -> OptimizeOptions {
-    OptimizeOptions {
-        exclusions: ExclusionRules::parse(raw),
-        ..OptimizeOptions::default()
     }
 }
 
