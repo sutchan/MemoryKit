@@ -47,6 +47,16 @@ jobs:
       - run: cargo clippy -p memorykit-core -p memorykit-cli --all-targets -- -D warnings
       - run: cargo test -p memorykit-core -p memorykit-cli
 
+  # 验证 Cargo.toml 声明的 rust-version 是否真实可用（依赖升级可能抬高 MSRV）。
+  msrv:
+    name: MSRV 1.78 编译验证
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.78
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check -p memorykit-core -p memorykit-cli --locked
+
   build-windows:
     name: Windows 构建
     runs-on: windows-latest
@@ -56,6 +66,9 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       # Cargo.lock 已入库，--locked 确保构建可复现。
       - run: cargo build --workspace --release --locked
+      # Windows 专属模块的测试（icon / safe_list / processes / privileges）Linux job 不覆盖。
+      - name: Windows 专属单元测试
+        run: cargo test -p memorykit-core --locked
       - name: 校验 Cargo.lock 未漂移
         shell: pwsh
         run: |

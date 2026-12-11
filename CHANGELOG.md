@@ -33,6 +33,11 @@
 
 ### Changed
 
+- CI 新增 `msrv` job（Rust 1.78 `cargo check --locked`）验证 `rust-version` 声明。
+- `build-windows` job 增加 `cargo test -p memorykit-core --locked`，覆盖 Windows 专属模块测试。
+- Release 版本校验改为精确解析 `[workspace.package]` 段，不再依赖 `version` 首次出现位置。
+- `preflight.ps1` 增至 12 项，新增「文档中反引号引用的源码路径存在」检查，防止文档路径漂移。
+- `docs/构建与发布.md` 与 `CONTRIBUTING.md` 补充从零安装 Rust 工具链的步骤。
 - `Cargo.lock` 已入库（344 个依赖包）；CI 与 Release 恢复 `--locked`，构建可复现。
 - 源码行数治理：拆分 `rules.rs` / `processes.rs` / `config/mod.rs` 至 ≤200 行（MK-023 进行中，剩 3 个文件）。
 - CI 升级 `actions/checkout@v5`（消除 Node 20 弃用告警），新增 `preflight` job。

@@ -37,11 +37,20 @@ jobs:
       - name: 校验版本号与标签一致
         shell: pwsh
         run: |
-          $line = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"(.+)"' | Select-Object -First 1
-          if (-not $line) { Write-Error "未在 Cargo.toml 找到版本号"; exit 1 }
-          $version = $line.Matches[0].Groups[1].Value
+          # 精确定位 [workspace.package] 段，避免误取依赖版本号。
+          $inWorkspace = $false
+          $version = $null
+          foreach ($line in Get-Content -LiteralPath Cargo.toml) {
+            if ($line -match '^\s*\[workspace\.package\]\s*$') { $inWorkspace = $true; continue }
+            if ($line -match '^\s*\[') { $inWorkspace = $false }
+            if ($inWorkspace -and $line -match '^\s*version\s*=\s*"([^"]+)"') {
+              $version = $Matches[1]
+              break
+            }
+          }
+          if (-not $version) { Write-Error "未在 [workspace.package] 找到 version 字段"; exit 1 }
           $tag = "${{ github.ref_name }}".TrimStart('v')
-          Write-Host "Cargo.toml=$version tag=$tag"
+          Write-Host "Cargo.toml(workspace)=$version tag=$tag"
           if ($version -ne $tag) {
             Write-Error "版本号 $version 与标签 $tag 不一致，请先同步版本再打标签"
             exit 1

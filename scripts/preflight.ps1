@@ -14,8 +14,9 @@
       7. i18n 文案表每行三语齐全
       8. 托盘图标包数量与配色表一致
       9. Markdown 相对链接可达
-     10. tasks.md 状态词合法
-     11. Rust 源文件括号平衡（跳过注释/字符串/字符字面量）
+     10. 文档中反引号引用的源码路径存在
+     11. tasks.md 状态词合法
+     12. Rust 源文件括号平衡（跳过注释/字符串/字符字面量）
 
 .EXAMPLE
     pwsh -File scripts/preflight.ps1
@@ -235,7 +236,22 @@ foreach ($file in $markdownFiles) {
     }
 }
 
-# 10 tasks.md 状态词
+# 10 文档中反引号内的源码路径引用（Markdown 链接检查的盲区）
+$sourceExt = @('.rs', '.toml', '.ps1', '.yml', '.md')
+foreach ($file in $markdownFiles) {
+    $text = Get-TextFile $file.FullName
+    foreach ($match in [regex]::Matches($text, '`((?:crates|scripts|docs|\.github)/[^`]+)`')) {
+        $target = $match.Groups[1].Value.Trim()
+        # 跳过占位符、通配与目录片段（无扩展名）
+        if ($target -match '[\*\?]') { continue }
+        if (-not ($sourceExt -contains [System.IO.Path]::GetExtension($target))) { continue }
+        if (-not (Test-Path -LiteralPath (Join-Path $root $target))) {
+            Fail "$($file.Name) 中引用的源码路径不存在：$target"
+        }
+    }
+}
+
+# 11 tasks.md 状态词
 $tasksPath = 'docs/tasks.md'
 if (Test-Path $tasksPath) {
     $rows = [regex]::Matches((Get-TextFile $tasksPath), '(?m)^\|\s*(MK-\d+)\s*\|.*\|\s*([a-z]+)\s*\|')
@@ -247,7 +263,7 @@ if (Test-Path $tasksPath) {
     }
 }
 
-# 11 括号平衡
+# 12 括号平衡
 foreach ($file in $rustFiles) {
     $problem = Test-BracketBalance (Get-TextFile $file.FullName)
     if ($problem) { Fail "$($file.FullName.Substring($root.Length + 1)) 括号不平衡：$problem" }

@@ -8,12 +8,15 @@
 
 ## 环境
 
+若本机未安装 Rust，先按 [`docs/构建与发布.md`](docs/构建与发布.md) §1.1 的步骤安装 rustup 与 MSVC Build Tools。
+
 ```powershell
 rustup show                 # 应识别 rust-toolchain.toml（stable）
 cargo build --workspace     # Windows 上可编译 GUI
 ```
 
 Linux/macOS 只能编译 core 与 cli，这是预期行为（GUI 依赖 Windows 目标）。
+本机无工具链时不要臆测编译结论，以 CI 为准。
 
 ## 开发流程
 
@@ -41,14 +44,14 @@ GUI 改动需在 Windows 上 `cargo build -p memorykit-app` 并通过手工验�
 
 ### 新增一种界面语言
 
-1. `crates/memorykit-core/src/i18n.rs`：在 `Lang` 加枚举与 `ALL`、`from_tag`、`tag`、`display_name`、`auto_detect` 分支。
-2. 给 `texts!` 里**每一条**文案补第四个参数（表格列数由宏展开保证，漏写直接编译失败）。
-3. 字体：该语言若无系统 TTF 支持，需在 `fonts.rs` 增加候选路径。
+1. `crates/memorykit-core/src/i18n/mod.rs`：在 `Lang` 加枚举与 `ALL`、`from_tag`、`tag`、`display_name`、`auto_detect` 分支。
+2. 在 `crates/memorykit-core/src/i18n/texts.rs` 的 `texts!` 表里为**每一条**文案补一列（三语必须同时给出，漏写直接编译失败）。
+3. 字体：该语言若无系统字体支持，需在 `crates/memorykit-app/src/fonts.rs` 增加候选路径。
 
 ### 新增一套托盘图标
 
 1. `crates/memorykit-app/src/icon.rs` 的 `PALETTES` 增加一组 RGB。
-2. `crates/memorykit-core/src/config.rs` 的 `ICON_PACK_COUNT` +1。
+2. `crates/memorykit-core/src/config/mod.rs` 的 `ICON_PACK_COUNT` +1。
 3. 同步 `docs/UI-UX规范.md` 第 7 节。
 
 ### 新增 Windows 系统调用
