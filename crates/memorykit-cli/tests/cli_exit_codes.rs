@@ -37,11 +37,8 @@ fn config_set_rejects_unknown_key_with_code_two() {
     let sandbox = Sandbox::new("bad-key");
     let result = run(&sandbox, &["config", "set", "not-a-key", "1"]);
     assert_eq!(result.code, 2, "未知配置键应返回退出码 2");
-    assert!(
-        result.stderr.contains("未知配置键"),
-        "stderr 应说明原因：{}",
-        result.stderr
-    );
+    let stderr = &result.stderr;
+    assert!(stderr.contains("未知配置键"), "stderr 应说明原因：{stderr}");
 }
 
 #[test]
@@ -63,11 +60,8 @@ fn unknown_legacy_switch_exits_with_code_two() {
     let sandbox = Sandbox::new("legacy");
     let result = run(&sandbox, &["/Z"]);
     assert_eq!(result.code, 2, "未知旧版参数应返回退出码 2");
-    assert!(
-        result.stderr.contains("旧版参数"),
-        "stderr 应提示新语法：{}",
-        result.stderr
-    );
+    let stderr = &result.stderr;
+    assert!(stderr.contains("旧版参数"), "stderr 应提示新语法：{stderr}");
 }
 
 #[test]
@@ -75,7 +69,8 @@ fn legacy_help_switch_prints_usage() {
     let sandbox = Sandbox::new("legacy-help");
     let result = run(&sandbox, &["/?"]);
     assert_eq!(result.code, 0, "stderr={}", result.stderr);
-    assert!(result.stdout.contains("Usage"), "应输出帮助：{}", result.stdout);
+    let stdout = &result.stdout;
+    assert!(stdout.contains("Usage"), "应输出帮助：{stdout}");
 }
 
 #[test]
@@ -84,10 +79,7 @@ fn broken_config_falls_back_to_defaults_with_warning() {
     sandbox.write_config("{ this is not json");
 
     let result = run(&sandbox, &["status", "--json"]);
-    assert_eq!(result.code, 0, "配置损坏不应导致启动失败：{}", result.stderr);
-    assert!(
-        result.stderr.contains("配置文件"),
-        "stderr 应提示配置问题：{}",
-        result.stderr
-    );
+    let stderr = &result.stderr;
+    assert_eq!(result.code, 0, "配置损坏不应导致启动失败：{stderr}");
+    assert!(stderr.contains("配置文件"), "stderr 应提示配置问题");
 }

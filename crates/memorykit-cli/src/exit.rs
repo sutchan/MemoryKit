@@ -31,7 +31,10 @@ mod tests {
     fn runtime_errors_map_to_one() {
         assert_eq!(code_for(&Error::Config("配置损坏".to_string())), FAILURE);
         assert_eq!(code_for(&Error::Unsupported("当前平台不支持")), FAILURE);
-        assert_eq!(code_for(&Error::Io(std::io::Error::other("磁盘满"))), FAILURE);
+        assert_eq!(
+            code_for(&Error::Io(std::io::Error::other("磁盘满"))),
+            FAILURE
+        );
     }
 
     #[test]
@@ -40,10 +43,7 @@ mod tests {
             code_for(&Error::PrivilegeDenied("需要管理员权限")),
             NEEDS_ELEVATION
         );
-        assert_eq!(
-            code_for(&Error::win32("OpenProcess", 5)),
-            NEEDS_ELEVATION
-        );
+        assert_eq!(code_for(&Error::win32("OpenProcess", 5)), NEEDS_ELEVATION);
         assert_eq!(
             code_for(&Error::win32("NtSetSystemInformation", 0xC000_0022)),
             NEEDS_ELEVATION
@@ -56,6 +56,9 @@ mod tests {
 
     #[test]
     fn other_win32_codes_map_to_one() {
-        assert_eq!(code_for(&Error::win32("CreateToolhelp32Snapshot", 1)), FAILURE);
+        assert_eq!(
+            code_for(&Error::win32("CreateToolhelp32Snapshot", 1)),
+            FAILURE
+        );
     }
 }
