@@ -19,3 +19,7 @@
 | MK-011 | 架构/CLI/UI/测试/构建/路线图/规范/手册文档 | 2026-12-11 | 文档互链有效（preflight 第 9 项校验） |
 | MK-012 | CI：lint + test（Linux）+ build（Windows） | 2026-12-11 | 三个 job 已定义并全绿（run 验证后归档） |
 | MK-017 | 全量文档审查（16 篇 vs 代码逐项对账） | 2026-12-11 | 13 处不一致已修，见 `CHANGELOG.md` |
+| MK-013 | 首次编译验证 | 2026-12-11 | run 48737270559 四个 job 全绿；共修 19 处 rustfmt + 7 处 clippy + 5 处编译错误 |
+| MK-014 | 修复首次 CI 报告的问题 | 2026-12-11 | `fmt` / `clippy` / `test` / `build-windows` 四门禁全绿；修正 `optimize_reports_freed_memory` 断言 120→119 |
+| MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | 2026-12-11 | 11 项检查通过并接入 CI；扩展了对 `module.rs` + `module/` 并存布局的支持 |
+| MK-016 | 生成并提交 `Cargo.lock` | 2026-12-11 | 从 CI artifact 入库（344 包）；CI/Release 恢复 `--locked` |

@@ -5,20 +5,20 @@
 
 ## 当前快照（2026-12-11）
 
-- 已完成：M0 骨架的 17 项基础任务 + CI 修复（详见 `docs/tasks-done.md`）。
-- 进行中：MK-016（`Cargo.lock` 入库，等 CI artifact）、MK-018（第三轮 CI 验证）。
-- 阻塞：无（M0 出口仅剩 CI 全绿与锁文件入库）。
-- M0 出口条件：CI 四个 job 全绿 + `Cargo.lock` 入库 + `status`/`optimize` 可跑。
+- 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库（详见 `docs/tasks-done.md`）。
+- 进行中：MK-018（`--locked` 下的最终 CI 验证）。
+- 阻塞：无。
+- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。第五轮 run 48737270559 四个 job 已全绿。
 
 ## M0 · 0.1.0 骨架（收尾）
 
 | ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
 | --- | --- | --- | --- | --- | --- |
-| MK-013 | 首次编译验证 | doing | 0.5 | MK-014 | CI run 四个 job 全绿，日志无 API 签名/版本错误 |
-| MK-014 | 修复首次 CI 报告的问题 | doing | 1 | — | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿 |
-| MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | doing | 0.5 | — | 11 项检查通过（脚本实际 11 项，非 10），仅 `Cargo.lock` 告警；本机无 PS7，以 CI 结果为准 |
-| MK-016 | 生成并提交 `Cargo.lock` | doing | 0.5 | CI build artifact | 锁文件入库；CI/Release 恢复 `--locked` 后构建通过 |
-| MK-018 | 第三轮 CI 全量验证 | doing | 0.5 | MK-013/014/015 | run 四个 job 全绿，preflight job 通过 |
+| MK-013 | 首次编译验证 | done | 0.5 | MK-014 | 第五轮 run 四个 job 全绿 |
+| MK-014 | 修复首次 CI 报告的问题 | done | 1 | — | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿（共修 19 处格式 + 7 处 clippy + 5 处编译错误） |
+| MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | done | 0.5 | — | 11 项检查通过；已接入 CI `preflight` job（run 48737270559 通过） |
+| MK-016 | 生成并提交 `Cargo.lock` | done | 0.5 | CI build artifact | 锁文件入库（344 个依赖包）；CI/Release 恢复 `--locked` |
+| MK-018 | `--locked` 下的最终 CI 验证 | doing | 0.5 | MK-013/014/015/016 | 四个 job 全绿且 lock 无漂移 |
 
 ## M1 · 0.5.0 基线齐平
 
