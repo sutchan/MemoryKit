@@ -1,6 +1,7 @@
 //! `memorykit` 命令行入口。
 
 mod cli;
+mod exit;
 mod legacy;
 mod output;
 mod settings;
@@ -45,7 +46,7 @@ fn main() -> ExitCode {
         Ok(code) => code,
         Err(err) => {
             eprintln!("{}", err.user_message());
-            ExitCode::from(if err.needs_elevation() { 3 } else { 1 })
+            ExitCode::from(exit::code_for(&err))
         }
     }
 }
@@ -122,7 +123,8 @@ fn run(cli: cli::Cli) -> Result<ExitCode, Error> {
                 println!("{}", to_json(&view)?);
             } else {
                 output::print_report(lang, &view, quiet);
-                if !report.elevated && report.processes.released_bytes == 0 {
+                // `--quiet` 的契约是「只输出一行摘要」，因此不再追加提示行。
+                if !quiet && !report.elevated && report.processes.released_bytes == 0 {
                     println!("{}", t(lang, Key::ModeStandardHint));
                 }
             }
@@ -143,7 +145,11 @@ fn run(cli: cli::Cli) -> Result<ExitCode, Error> {
             }
             cli::ConfigAction::Set { key, value } => {
                 let mut updated = config.clone();
-                settings::apply(&mut updated, &key, &value).map_err(Error::Config)?;
+                // 未知键或越界取值属于参数错误，按 CLI 规范以退出码 2 结束。
+                if let Err(message) = settings::apply(&mut updated, &key, &value) {
+                    eprintln!("参数错误：{message}");
+                    return Ok(ExitCode::from(exit::USAGE));
+                }
                 let (updated, warnings) = updated.normalized();
                 updated.save(&config_path)?;
                 println!("{} = {}", key, value);

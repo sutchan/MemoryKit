@@ -44,13 +44,24 @@ pub trait Platform: Send + Sync {
 }
 
 /// 当前平台的默认实现。
-#[cfg(windows)]
+///
+/// 设置环境变量 `MEMORYKIT_SIMULATE`（非空值）时强制使用模拟平台（不触碰真实系统内存），
+/// 供端到端测试与人工排查使用；此时 `status` 的 `simulated` 字段为 `true`。
 pub fn default_platform() -> Arc<dyn Platform> {
+    if std::env::var_os("MEMORYKIT_SIMULATE").is_some_and(|value| !value.is_empty()) {
+        return Arc::new(mock::MockPlatform::new());
+    }
+    native_platform()
+}
+
+/// 当前平台的原生实现。
+#[cfg(windows)]
+fn native_platform() -> Arc<dyn Platform> {
     Arc::new(windows::WindowsPlatform::new())
 }
 
 /// 非 Windows 平台返回可运行的模拟实现，保证 `status` 等命令不崩溃。
 #[cfg(not(windows))]
-pub fn default_platform() -> Arc<dyn Platform> {
+fn native_platform() -> Arc<dyn Platform> {
     Arc::new(mock::MockPlatform::new())
 }

@@ -11,6 +11,8 @@ pub enum ConfigWarning {
     NewerSchema(u32),
     /// 语言标签无法识别。
     UnknownLanguage(String),
+    /// 配置文件无法读取或解析，已回退到默认值。
+    Unreadable(String),
 }
 
 impl ConfigWarning {
@@ -31,6 +33,9 @@ impl ConfigWarning {
                 format!("配置文件 schema v{version} 比程序支持的 v{current} 更新，已按兼容模式读取")
             }
             ConfigWarning::UnknownLanguage(tag) => format!("未知语言 {tag}，已回退到自动检测"),
+            ConfigWarning::Unreadable(reason) => {
+                format!("配置文件无法读取或解析（{reason}），已回退到默认配置")
+            }
         }
     }
 }

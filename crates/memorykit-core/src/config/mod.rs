@@ -25,6 +25,7 @@ pub const THRESHOLD_MAX_PERCENT: u8 = 99;
 /// 内置托盘图标包数量。
 pub const ICON_PACK_COUNT: u8 = 4;
 
+mod normalize;
 mod warning;
 pub use warning::ConfigWarning;
 
@@ -115,8 +116,14 @@ impl Config {
     }
 
     /// 读取配置，任何错误都退化为默认值（GUI 启动路径使用）。
+    ///
+    /// 出错时附带一条 [`ConfigWarning::Unreadable`]，便于调用方向用户提示
+    /// “配置文件已损坏”，同时不打断启动流程。
     pub fn load_or_default(path: &Path) -> (Self, Vec<ConfigWarning>) {
-        Self::load(path).unwrap_or_else(|_| (Self::default(), Vec::new()))
+        match Self::load(path) {
+            Ok((config, warnings)) => (config, warnings),
+            Err(err) => (Self::default(), vec![ConfigWarning::Unreadable(err.to_string())]),
+        }
     }
 
     /// 原子保存：先写临时文件再重命名，避免断电留下半截 JSON。
@@ -133,56 +140,8 @@ impl Config {
     }
 
     /// 归一化：钳制越界值并给出警告。
-    pub fn normalized(mut self) -> (Self, Vec<ConfigWarning>) {
-        let mut warnings = Vec::new();
-
-        if self.schema_version > SCHEMA_VERSION {
-            warnings.push(ConfigWarning::NewerSchema(self.schema_version));
-        }
-        self.schema_version = SCHEMA_VERSION;
-
-        if !(INTERVAL_MIN_SECS..=INTERVAL_MAX_SECS).contains(&self.interval_secs) {
-            let clamped = self
-                .interval_secs
-                .clamp(INTERVAL_MIN_SECS, INTERVAL_MAX_SECS);
-            warnings.push(ConfigWarning::IntervalClamped(self.interval_secs, clamped));
-            self.interval_secs = clamped;
-        }
-
-        if !(THRESHOLD_MIN_PERCENT..=THRESHOLD_MAX_PERCENT).contains(&self.threshold_percent) {
-            let clamped = self
-                .threshold_percent
-                .clamp(THRESHOLD_MIN_PERCENT, THRESHOLD_MAX_PERCENT);
-            warnings.push(ConfigWarning::ThresholdClamped(
-                self.threshold_percent,
-                clamped,
-            ));
-            self.threshold_percent = clamped;
-        }
-
-        if self.tray_icon_pack >= ICON_PACK_COUNT {
-            warnings.push(ConfigWarning::IconPackClamped(self.tray_icon_pack));
-            self.tray_icon_pack = 0;
-        }
-
-        let language = self.language.trim();
-        if !language.is_empty()
-            && !language.eq_ignore_ascii_case("auto")
-            && crate::i18n::Lang::from_tag(language).is_none()
-        {
-            warnings.push(ConfigWarning::UnknownLanguage(language.to_string()));
-            self.language = "auto".to_string();
-        } else if language.eq_ignore_ascii_case("auto") {
-            self.language = "auto".to_string();
-        } else {
-            self.language = language.to_string();
-        }
-
-        if self.min_working_set_kb > 16 * 1024 * 1024 {
-            self.min_working_set_kb = 16 * 1024 * 1024;
-        }
-
-        (self, warnings)
+    pub fn normalized(self) -> (Self, Vec<ConfigWarning>) {
+        normalize::normalized(self)
     }
 
     /// 换算成引擎所需的最小工作集字节数。

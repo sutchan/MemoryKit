@@ -51,7 +51,10 @@ jobs:
       - run: cargo clippy -p memorykit-core -p memorykit-cli --all-targets -- -D warnings
       - run: cargo test -p memorykit-core -p memorykit-cli
 
-  # 覆盖率基线：当前仅产出报告供评审，待基线稳定后再设硬阈值（见 docs/tasks.md MK-031）。
+  # 覆盖率基线：行覆盖 63.21%（run 48763294128 的 lcov.info，682/1079 行），
+  # 函数覆盖 67.16%（90/134）。
+  # --fail-under-lines 取略低于基线的整数作为首版门槛，防止覆盖率倒退；
+  # 待 CI 实测新基线后再收紧（见 docs/tasks.md MK-031）。
   coverage:
     name: 覆盖率报告
     runs-on: ubuntu-latest
@@ -65,7 +68,7 @@ jobs:
       - name: 生成覆盖率报告
         run: |
           # 与 test job 一致：GUI（memorykit-app）依赖 winit/glow，Linux 上不编译。
-          cargo llvm-cov --locked -p memorykit-core -p memorykit-cli --ignore-filename-regex '(\.github|scripts)/' --lcov --output-path lcov.info --summary-only
+          cargo llvm-cov --locked -p memorykit-core -p memorykit-cli --ignore-filename-regex '(\.github|scripts)/' --lcov --output-path lcov.info --summary-only --fail-under-lines 60
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-report
@@ -107,6 +110,10 @@ jobs:
       # Windows 专属模块的测试（icon / safe_list / processes / privileges）Linux job 不覆盖。
       - name: Windows 专属单元测试
         run: cargo test -p memorykit-core --locked
+      # L2 CLI 端到端测试在真实 Windows 上再跑一遍：
+      # 子进程注入 MEMORYKIT_SIMULATE=1，不触碰真实系统内存，但能校验 Windows 下的进程与路径行为。
+      - name: CLI 端到端测试
+        run: cargo test -p memorykit-cli --locked
       - name: 校验 Cargo.lock 未漂移
         shell: pwsh
         run: |
