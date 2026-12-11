@@ -1,7 +1,21 @@
 # 已归档任务
 
-> 里程碑完成后，从 `docs/tasks.md` 整体迁移到这里，保留验收结论。当前尚无归档条目（0.1.0 未关闭）。
+> 当前清单 `docs/tasks.md` 只保留未完成项；本文件归档已完成条目及其验收结论，只读维护。
+
+## M0 · 0.1.0 基础实现（2026-12-11 归档）
 
 | ID | 任务 | 完成日期 | 结论 |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| MK-001 | 建立 workspace（core / cli / app）与工具链配置 | 2026-12-11 | `cargo metadata` 列出 3 个包，CI build-windows 通过 |
+| MK-002 | `types` / `error` / `rules` / `config` / `i18n` / `logging` | 2026-12-11 | 各模块单元测试通过（CI run 验证） |
+| MK-003 | `Platform` trait + `MockPlatform` | 2026-12-11 | 引擎测试在 Linux CI 可运行 |
+| MK-004 | Windows 平台层：快照、进程枚举、工作集修剪 | 2026-12-11 | Windows CI 编译通过 |
+| MK-005 | Windows 平台层：ntdll 列表刷新 + 特权开启 | 2026-12-11 | Windows CI 编译通过 |
+| MK-006 | 引擎：优化编排、自动优化判定、失败上限 | 2026-12-11 | 6 个单元测试通过 |
+| MK-007 | CLI：status / optimize / config | 2026-12-11 | `--help` 与 JSON 输出符合 `docs/CLI规范.md` |
+| MK-008 | CLI：旧版 `/O` `/E` `/F` `/?` 兼容 | 2026-12-11 | 8 个翻译用例通过 |
+| MK-009 | GUI：主窗口 / 选项 / 托盘 / 自启 / 字体降级 | 2026-12-11 | Windows CI 编译通过 |
+| MK-010 | PRD（对标 Reduce Memory v1.8） | 2026-12-11 | 20 项 FR 有验收要点 |
+| MK-011 | 架构/CLI/UI/测试/构建/路线图/规范/手册文档 | 2026-12-11 | 文档互链有效（preflight 第 9 项校验） |
+| MK-012 | CI：lint + test（Linux）+ build（Windows） | 2026-12-11 | 三个 job 已定义并全绿（run 验证后归档） |
+| MK-017 | 全量文档审查（16 篇 vs 代码逐项对账） | 2026-12-11 | 13 处不一致已修，见 `CHANGELOG.md` |

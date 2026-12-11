@@ -28,12 +28,23 @@
 
 - CI 与 Release 去掉 `--locked`：锁文件尚未入库时该参数会让构建直接失败（锁文件入库后恢复，见 MK-016）。
 - README 中 `/?"` 的反引号残缺、报告字段名 `skipped` 与实现不符。
+- 首次 CI 全红：应用两轮共 19 处 rustfmt 差异、7 处 clippy `field_reassign_with_default`、Windows 构建的互斥体尾语句类型与图标数组索引错误。
+- 单元测试断言：`optimize_reports_freed_memory` 的 `optimized` 期望值由 120 修正为 119（默认排除 `explorer.exe`）。
+- 任务台账：`MK-201` 边界用例数由错误的 14 条修正为实际的 13 条；`MK-015` 检查数由 10 修正为 11；已完成项归档至 `docs/tasks-done.md`。
+
+### Changed
+
+- CI 升级 `actions/checkout@v5`（消除 Node 20 弃用告警），新增 `preflight` job。
+- Release workflow 增加「CI 全绿」前置校验，防止绕过 main 门禁直接打 tag 发版。
+- `docs/项目规范.md` §7.5 更新为仓库公开策略，与实际可见性一致。
 
 ### Known Issues
 
-- 本机无 Rust 工具链，代码尚未经过编译验证（见 `docs/tasks.md` ISSUE-01）。
+- 本机无 Rust 工具链，编译验证全部依赖 CI（见 `docs/tasks.md` ISSUE-01）。
+- `Cargo.lock` 待从 CI artifact 入库（MK-016）。
 - 托盘菜单与 egui 事件循环的兼容性待真机验证（ISSUE-03）。
-- 未做代码签名，可能触发 SmartScreen / 杀软拦截（ISSUE-04）。
+- 未做代码签名，可能触发 SmartScreen / 杀软拦截（ISSUE-04 / Q-01）。
+- 6 个 Rust 源文件为 202–242 行，超出 NFR-10 的 200 行目标（MK-023 跟进）。
 
 ---
 

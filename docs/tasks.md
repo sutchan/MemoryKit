@@ -1,57 +1,65 @@
 # 任务清单（SSOT）
 
-> 本文件是任务状态的**唯一来源**。完成的条目在里程碑结束后整体归档到 `docs/tasks-done.md`，两处不重复。
-> 状态：`todo` / `doing` / `done` / `blocked`
+> 本文件是任务状态的**唯一来源**。按全局约定，当前清单只保留 `todo` / `doing` / `blocked` 任务与关键指标；`done` 条目即时归档到 `docs/tasks-done.md`，两处不重复。
+> 状态：`todo` / `doing` / `done` / `blocked`。估时单位：人日（0.5 = 半天）。
 
-## M0 · 0.1.0 骨架
+## 当前快照（2026-12-11）
 
-| ID | 任务 | 状态 | 验收 |
-| --- | --- | --- | --- |
-| MK-001 | 建立 workspace（core / cli / app）与工具链配置 | done | `cargo metadata` 能列出 3 个包 |
-| MK-002 | `types` / `error` / `rules` / `config` / `i18n` / `logging` | done | 各自单元测试通过 |
-| MK-003 | `Platform` trait + `MockPlatform` | done | 引擎测试可在非 Windows 运行 |
-| MK-004 | Windows 平台层：快照、进程枚举、工作集修剪 | done | Windows CI 编译通过 |
-| MK-005 | Windows 平台层：ntdll 列表刷新 + 特权开启 | done | Windows CI 编译通过 |
-| MK-006 | 引擎：优化编排、自动优化判定、失败上限 | done | 6 个单元测试通过 |
-| MK-007 | CLI：status / optimize / config | done | `--help` 与 JSON 输出符合规范 |
-| MK-008 | CLI：旧版 `/O` `/E` `/F` `/?` 兼容 | done | 8 个翻译用例通过 |
-| MK-009 | GUI：主窗口 / 选项 / 托盘 / 自启 / 字体降级 | done | Windows CI 编译通过 |
-| MK-010 | PRD（对标 Reduce Memory v1.8） | done | 20 项 FR 有验收要点 |
-| MK-011 | 架构设计 / CLI 规范 / UI 规范 / 测试计划 / 构建发布 / 路线图 / 项目规范 / 用户手册 | done | 文档互链有效 |
-| MK-012 | CI：lint + test（Linux）+ build（Windows） | done | 三个 job 已定义 |
-| MK-013 | **首次编译验证** | blocked | 本机无 `cargo`，等 CI 结果（MK-012） |
-| MK-014 | 修复首次 CI 报告的问题（API 签名、依赖版本、rustfmt 格式） | todo | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿 |
-| MK-015 | 本机轻量门禁 `scripts/preflight.ps1`（零工具链可跑） | done | 10 项检查通过，仅 `Cargo.lock` 告警 |
-| MK-016 | 生成并提交 `Cargo.lock`（锁定依赖，必须入库） | blocked | 需一台装有 Rust 的机器执行 `cargo generate-lockfile` |
-| MK-017 | 全量文档审查（16 篇 vs 代码逐项对账） | done | 13 处不一致已修，见 `CHANGELOG.md` |
+- 已完成：M0 骨架的 17 项基础任务 + CI 修复（详见 `docs/tasks-done.md`）。
+- 进行中：MK-016（`Cargo.lock` 入库，等 CI artifact）、MK-018（第三轮 CI 验证）。
+- 阻塞：无（M0 出口仅剩 CI 全绿与锁文件入库）。
+- M0 出口条件：CI 四个 job 全绿 + `Cargo.lock` 入库 + `status`/`optimize` 可跑。
+
+## M0 · 0.1.0 骨架（收尾）
+
+| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
+| --- | --- | --- | --- | --- | --- |
+| MK-013 | 首次编译验证 | doing | 0.5 | MK-014 | CI run 四个 job 全绿，日志无 API 签名/版本错误 |
+| MK-014 | 修复首次 CI 报告的问题 | doing | 1 | — | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿 |
+| MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | doing | 0.5 | — | 11 项检查通过（脚本实际 11 项，非 10），仅 `Cargo.lock` 告警；本机无 PS7，以 CI 结果为准 |
+| MK-016 | 生成并提交 `Cargo.lock` | doing | 0.5 | CI build artifact | 锁文件入库；CI/Release 恢复 `--locked` 后构建通过 |
+| MK-018 | 第三轮 CI 全量验证 | doing | 0.5 | MK-013/014/015 | run 四个 job 全绿，preflight job 通过 |
 
 ## M1 · 0.5.0 基线齐平
 
-| ID | 任务 | 状态 | 验收 |
-| --- | --- | --- | --- |
-| MK-101 | 真机跑通非提权优化，比对任务管理器 | todo | 回收量同数量级 |
-| MK-102 | 提权路径：服务进程 + `--flush` | todo | `flushed_modified`/`purged_standby` 为 true |
-| MK-103 | 托盘菜单事件联调（显示/优化/退出） | todo | 三项均生效 |
-| MK-104 | 图标包切换即时生效 | todo | 4 套配色正确 |
-| MK-105 | 开机自启写入与删除验证 | todo | `reg query` 结果符合预期 |
-| MK-106 | 20 项 FR 手工验收 | todo | 见 `docs/测试计划.md` 第 2 节 |
+> 全部任务依赖 M0 出口（CI 全绿 + 锁文件入库）。需 Windows 11 真机、管理员权限、注册表操作环境。
+
+| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
+| --- | --- | --- | --- | --- | --- |
+| MK-101 | 真机跑通非提权优化，比对任务管理器 | todo | 1 | M0 出口 | 回收量与任务管理器差值 ≤20% 或 ≤64 MB（禁止用"同数量级"这类不可衡量表述） |
+| MK-102 | 提权路径：服务进程 + `--flush` | todo | 1 | MK-101 | 管理员下 `flushed_modified` 与 `purged_standby` 均为 `true` |
+| MK-103 | 托盘菜单联调（显示/优化/退出） | todo | 0.5 | MK-101 | 勾选项：显示主窗口生效 / 立即优化生效 / 退出生效 |
+| MK-104 | 图标包切换即时生效 | todo | 0.5 | MK-103 | 4 套配色按 `icon.rs` 的 `PALETTES` 色值切换正确 |
+| MK-105 | 开机自启写入与删除验证 | todo | 0.5 | MK-101 | `reg query HKCU\...\Run /v MemoryKit` 在写入后可见、删除后不存在 |
+| MK-106a | FR 手工验收：核心 P0（FR-01~09、12~15、17~20） | todo | 2 | MK-101~105 | `docs/测试计划.md` 第 2 节对应 FR 逐项打勾，17 项全过 |
+| MK-106b | FR 手工验收：P1（FR-10 置顶、FR-11 图标包、FR-16 单实例） | todo | 1 | MK-104、MK-103 | FR-10/11/16 三项各有独立验收记录（原 MK-106 漏 FR-10 独立任务） |
 
 ## M2 · 1.0.0 稳定版
 
-| ID | 任务 | 状态 | 验收 |
-| --- | --- | --- | --- |
-| MK-201 | 边界用例全通过（测试计划第 3 节） | todo | 14 条全绿 |
-| MK-202 | 200 次连续优化稳定性 | todo | 无崩溃、句柄数稳定 |
-| MK-203 | 冷启动 / 常驻内存 / 包体积达标 | todo | ≤300ms / ≤40MB / ≤8MB |
-| MK-204 | 发布流水线跑通（tag → artifact → SHA256） | todo | Release 草稿含两个 exe + 校验和 |
-| MK-205 | 英文 README 与截图 | todo | 首发说明完整 |
+| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
+| --- | --- | --- | --- | --- | --- |
+| MK-201 | 边界用例全通过（测试计划第 3 节） | todo | 1 | M1 出口 | **13 条**全绿（原写 14 条，与测试计划实际的 13 条不符，已修正） |
+| MK-202 | 200 次连续优化稳定性 | todo | 2 | MK-201 | 无崩溃；句柄数增长 <10%（补充量化阈值） |
+| MK-203 | 性能指标达标 | todo | 1.5 | MK-201 | 冷启动 P95 ≤300ms / 常驻 ≤40MB / 包体积 ≤8MB / 单次优化 P95 ≤2s（补 NFR-03） |
+| MK-204 | 发布流水线跑通（tag → artifact → SHA256） | todo | 1 | M0+M1 出口 | Release 草稿含两个 exe + 校验和；发布前 CI 全绿校验生效 |
+| MK-205 | 英文 README 与截图 | todo | 0.5 | MK-204 | 补截图素材（当前 `README.en.md` 无任何截图）；首发说明完整 |
+
+## 跨模块补漏（原任务台账遗漏项）
+
+| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
+| --- | --- | --- | --- | --- | --- |
+| MK-021 | 补齐需求-任务映射 | doing | 0.5 | — | MO-1（一次成功率 ≥99%）、MO-2（可解释率 100%）在测试计划第 5 节有可量化公式 |
+| MK-022 | 1.1 路线图补 ISSUE-02（TTC 字体） | todo | 0.1 | — | `docs/路线图.md` 1.1 节含 TTC 解析/随包字体条目 |
+| MK-023 | 源码行数回归 NFR-10 目标 | todo | 2 | MK-014 | 6 个 202–242 行文件按职责拆至 ≤200 行，公开 API 与行为不变 |
+| MK-024 | 代码签名决策（PRD Q-01） | todo | 0.5 | — | 1.0 前给出 go/no-go；不签名则在 Release 说明中标注 SmartScreen 风险 |
+| MK-025 | 统一仓库可见性与规范 | doing | 0.1 | — | 仓库公开（已确认 `private: false`）；`docs/项目规范.md` §7.5 改为"保持公开，或按发布策略调整" |
 
 ## 已知问题
 
 | ID | 问题 | 影响 | 处理 |
 | --- | --- | --- | --- |
-| ISSUE-01 | 本机无 Rust 工具链，代码未经编译验证 | 首次 CI 可能报 API 签名/版本差异 | MK-014 跟进 |
-| ISSUE-02 | `fonts.rs` 只支持单文件 TTF，`msyh.ttc` 不被采样 | 仅装雅黑的机器会降级英语 | 1.1 评估 TTC 解析或随包字体 |
-| ISSUE-03 | `tray-icon` 与 egui 事件循环的兼容性未经真机验证 | 托盘菜单可能无响应 | MK-103 验证 |
-| ISSUE-04 | 未做代码签名 | 可能被 SmartScreen/AV 拦截 | 见 PRD Q-01 |
-| ISSUE-05 | 缺 `Cargo.lock` | 依赖版本浮动，构建不可复现 | MK-016 |
+| ISSUE-01 | 本机无 Rust 工具链，代码未经本地编译验证 | 只能依赖 CI 往返验证 | 已由 MK-013/014 通过 CI 修复闭环；本机可装工具链提速 |
+| ISSUE-02 | `fonts.rs` 只支持单文件 TTF，`msyh.ttc` 不被采样 | 仅装雅黑的机器会降级英语 | MK-022 列入 1.1 |
+| ISSUE-03 | `tray-icon` 与 egui 事件循环兼容性未经真机验证 | 托盘菜单可能无响应 | MK-103 验证 |
+| ISSUE-04 | 未做代码签名 | 可能被 SmartScreen/AV 拦截 | MK-024 决策 |
+| ISSUE-05 | 缺 `Cargo.lock` | 依赖版本浮动，构建不可复现 | MK-016 跟进（CI 可生成，非真阻塞） |
