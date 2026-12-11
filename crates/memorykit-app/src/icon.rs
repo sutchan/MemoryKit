@@ -26,7 +26,7 @@ pub fn rgba(pack: u8, size: u32) -> Vec<u8> {
                 // 金手指：竖条
                 let cell = ((x - margin_x).max(0) / 4) % 2;
                 if x >= margin_x && cell == 0 {
-                    Some(palette.2)
+                    Some(palette[2])
                 } else {
                     None
                 }
@@ -37,7 +37,7 @@ pub fn rgba(pack: u8, size: u32) -> Vec<u8> {
             {
                 // 芯片主体 + 左上高光
                 let light = (x - margin_x) + (y - margin_y) < body_h + 2;
-                Some(if light { palette.0 } else { palette.1 })
+                Some(if light { palette[0] } else { palette[1] })
             } else {
                 None
             };

@@ -131,7 +131,9 @@ fn trim_working_set(pid: u32) -> Result<u64> {
         None
     };
     let after = if ok != 0 {
-        counters(handle).map(|c| c.WorkingSetSize as u64).unwrap_or(before)
+        counters(handle)
+            .map(|c| c.WorkingSetSize as u64)
+            .unwrap_or(before)
     } else {
         before
     };
@@ -146,13 +148,7 @@ fn trim_working_set(pid: u32) -> Result<u64> {
 
 fn open_for_trim(pid: u32) -> Result<HANDLE> {
     // EmptyWorkingSet 需要 QUERY_INFORMATION + SET_QUOTA
-    let handle = unsafe {
-        OpenProcess(
-            PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA,
-            0,
-            pid,
-        )
-    };
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_SET_QUOTA, 0, pid) };
     if handle.is_null() {
         return Err(last_error("OpenProcess"));
     }

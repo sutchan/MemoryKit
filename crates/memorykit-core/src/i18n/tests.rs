@@ -2,8 +2,7 @@ use super::*;
 
 #[test]
 fn every_language_has_all_keys() {
-    for key_index in 0..Key::COUNT {
-        let row = TABLE[key_index];
+    for (key_index, row) in TABLE.iter().enumerate().take(Key::COUNT) {
         assert!(!row.0.is_empty(), "缺少英文文案：index {key_index}");
         assert!(!row.1.is_empty(), "缺少中文文案：index {key_index}");
         assert!(!row.2.is_empty(), "缺少繁体文案：index {key_index}");

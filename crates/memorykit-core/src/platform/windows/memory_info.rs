@@ -21,12 +21,8 @@ pub fn snapshot() -> Result<MemorySnapshot> {
     }
 
     let mut perf: PERFORMANCE_INFORMATION = unsafe { zeroed() };
-    let perf_ok = unsafe {
-        GetPerformanceInfo(
-            &mut perf,
-            size_of::<PERFORMANCE_INFORMATION>() as u32,
-        )
-    };
+    let perf_ok =
+        unsafe { GetPerformanceInfo(&mut perf, size_of::<PERFORMANCE_INFORMATION>() as u32) };
     let page = perf.PageSize as u64;
     let (cached, commit_total, commit_limit) = if perf_ok != 0 && page > 0 {
         (

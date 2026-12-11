@@ -51,10 +51,12 @@ fn flush_failures_are_recorded_not_fatal() {
 
 #[test]
 fn auto_optimize_respects_threshold() {
-    let mut config = Config::default();
-    config.auto_optimize_enabled = true;
-    config.threshold_percent = 80;
-    config.interval_secs = 3;
+    let config = Config {
+        auto_optimize_enabled: true,
+        threshold_percent: 80,
+        interval_secs: 3,
+        ..Default::default()
+    };
 
     let mut low = Engine::with_config(Arc::new(MockPlatform::new().with_usage(30)), config.clone());
     assert!(!low.should_auto_optimize());
@@ -67,10 +69,12 @@ fn auto_optimize_respects_threshold() {
 
 #[test]
 fn auto_optimize_respects_interval() {
-    let mut config = Config::default();
-    config.auto_optimize_enabled = true;
-    config.threshold_percent = 10;
-    config.interval_secs = 60;
+    let config = Config {
+        auto_optimize_enabled: true,
+        threshold_percent: 10,
+        interval_secs: 60,
+        ..Default::default()
+    };
     let mut engine = Engine::with_config(Arc::new(MockPlatform::new().with_usage(95)), config);
     assert!(engine.tick().is_some());
     // 刚跑过，间隔未到

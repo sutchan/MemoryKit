@@ -128,7 +128,8 @@ impl Platform for MockPlatform {
             hits
         };
         let optimized = scanned.saturating_sub(excluded);
-        state.available_bytes = (state.available_bytes + state.freed_per_run).min(state.total_bytes);
+        state.available_bytes =
+            (state.available_bytes + state.freed_per_run).min(state.total_bytes);
         Ok(ProcessStats {
             scanned,
             optimized,

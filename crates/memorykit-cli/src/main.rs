@@ -57,7 +57,11 @@ fn run(cli: cli::Cli) -> Result<ExitCode, Error> {
 
     logging::init(
         &log_file(),
-        if cli.verbose { Level::Debug } else { Level::Info },
+        if cli.verbose {
+            Level::Debug
+        } else {
+            Level::Info
+        },
     );
     for warning in &warnings {
         eprintln!("warning: {}", warning.message());

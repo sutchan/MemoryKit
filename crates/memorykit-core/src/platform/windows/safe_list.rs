@@ -77,10 +77,7 @@ mod tests {
     #[test]
     fn protected_and_system_do_not_overlap() {
         for name in PROTECTED {
-            assert!(
-                !SYSTEM.contains(name),
-                "{name} 同时出现在保护与后台列表中"
-            );
+            assert!(!SYSTEM.contains(name), "{name} 同时出现在保护与后台列表中");
         }
     }
 }

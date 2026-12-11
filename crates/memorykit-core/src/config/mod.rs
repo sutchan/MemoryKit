@@ -157,8 +157,8 @@ impl Config {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent)?;
         }
-        let body = serde_json::to_string_pretty(self)
-            .map_err(|err| Error::Config(err.to_string()))?;
+        let body =
+            serde_json::to_string_pretty(self).map_err(|err| Error::Config(err.to_string()))?;
         let tmp = path.with_extension("json.tmp");
         fs::write(&tmp, body.as_bytes())?;
         fs::rename(&tmp, path)?;
@@ -175,7 +175,9 @@ impl Config {
         self.schema_version = SCHEMA_VERSION;
 
         if !(INTERVAL_MIN_SECS..=INTERVAL_MAX_SECS).contains(&self.interval_secs) {
-            let clamped = self.interval_secs.clamp(INTERVAL_MIN_SECS, INTERVAL_MAX_SECS);
+            let clamped = self
+                .interval_secs
+                .clamp(INTERVAL_MIN_SECS, INTERVAL_MAX_SECS);
             warnings.push(ConfigWarning::IntervalClamped(self.interval_secs, clamped));
             self.interval_secs = clamped;
         }

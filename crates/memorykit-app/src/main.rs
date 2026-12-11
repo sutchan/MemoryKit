@@ -69,7 +69,9 @@ fn single_instance() -> bool {
         if handle.is_null() {
             return true;
         }
-        unsafe { GetLastError() } != ERROR_ALREADY_EXISTS
+        // GetLastError 必须在互斥体句柄有效后立即读取，转换成表达式避免尾语句被推断为 ()
+        let last_error = unsafe { GetLastError() };
+        last_error != ERROR_ALREADY_EXISTS
     }
     #[cfg(not(windows))]
     {

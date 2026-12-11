@@ -123,4 +123,3 @@ texts! {
     ReportFailed => ("Failed", "失败", "失敗"),
     ReportDuration => ("Duration", "耗时", "耗時"),
 }
-

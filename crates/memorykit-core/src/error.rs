@@ -64,5 +64,7 @@ impl Error {
 /// 读取 `GetLastError` 并包装成 [`Error`]。
 #[cfg(windows)]
 pub(crate) fn last_error(op: &'static str) -> Error {
-    Error::win32(op, unsafe { windows_sys::Win32::Foundation::GetLastError() })
+    Error::win32(op, unsafe {
+        windows_sys::Win32::Foundation::GetLastError()
+    })
 }

@@ -84,7 +84,6 @@ impl Lang {
     }
 }
 
-
 mod texts;
 pub use texts::Key;
 use texts::TABLE;
@@ -127,7 +126,6 @@ pub fn format_bytes(bytes: u64) -> String {
     }
     out
 }
-
 
 #[cfg(test)]
 mod tests;

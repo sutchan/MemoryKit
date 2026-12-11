@@ -133,9 +133,21 @@ impl From<&OptimizeReport> for ReportView {
 pub fn print_status(lang: Lang, view: &StatusView) {
     let bar = usage_bar(view.used_percent);
     println!("{} v{}", t(lang, Key::AppTitle), view.version);
-    println!("{}: {}", t(lang, Key::LabelTotal), format_bytes(view.total_bytes));
-    println!("{}: {}", t(lang, Key::LabelUsed), format_bytes(view.used_bytes));
-    println!("{}: {}", t(lang, Key::LabelFree), format_bytes(view.available_bytes));
+    println!(
+        "{}: {}",
+        t(lang, Key::LabelTotal),
+        format_bytes(view.total_bytes)
+    );
+    println!(
+        "{}: {}",
+        t(lang, Key::LabelUsed),
+        format_bytes(view.used_bytes)
+    );
+    println!(
+        "{}: {}",
+        t(lang, Key::LabelFree),
+        format_bytes(view.available_bytes)
+    );
     println!(
         "{}: {}% {}",
         t(lang, Key::LabelUsage),
@@ -172,11 +184,7 @@ pub fn print_report(lang: Lang, view: &ReportView, quiet: bool) {
         t(lang, Key::LabelRecovered),
         format_bytes(view.recovered_bytes)
     );
-    println!(
-        "{}: {} ms",
-        t(lang, Key::ReportDuration),
-        view.duration_ms
-    );
+    println!("{}: {} ms", t(lang, Key::ReportDuration), view.duration_ms);
     println!(
         "{}: {}  {}: {}  {}: {}  {}: {}",
         t(lang, Key::ReportScanned),
@@ -210,11 +218,7 @@ pub fn print_report(lang: Lang, view: &ReportView, quiet: bool) {
 
 fn usage_bar(percent: u8) -> String {
     let filled = (percent as usize * 20 / 100).min(20);
-    format!(
-        "[{}{}]",
-        "#".repeat(filled),
-        ".".repeat(20 - filled)
-    )
+    format!("[{}{}]", "#".repeat(filled), ".".repeat(20 - filled))
 }
 
 #[cfg(test)]
