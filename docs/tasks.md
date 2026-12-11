@@ -6,9 +6,9 @@
 ## 当前快照（2026-12-11）
 
 - 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库（详见 `docs/tasks-done.md`）。
-- 进行中：MK-018（`--locked` 下的最终 CI 验证）。
+- 进行中：无（M0 收尾任务全部完成）。
 - 阻塞：无。
-- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。第五轮 run 48737270559 四个 job 已全绿。
+- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。第六轮 run 48737891550 四个 job 全绿，`--locked` 校验通过。
 
 ## M0 · 0.1.0 骨架（收尾）
 
@@ -18,7 +18,7 @@
 | MK-014 | 修复首次 CI 报告的问题 | done | 1 | — | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿（共修 19 处格式 + 7 处 clippy + 5 处编译错误） |
 | MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | done | 0.5 | — | 11 项检查通过；已接入 CI `preflight` job（run 48737270559 通过） |
 | MK-016 | 生成并提交 `Cargo.lock` | done | 0.5 | CI build artifact | 锁文件入库（344 个依赖包）；CI/Release 恢复 `--locked` |
-| MK-018 | `--locked` 下的最终 CI 验证 | doing | 0.5 | MK-013/014/015/016 | 四个 job 全绿且 lock 无漂移 |
+| MK-018 | `--locked` 下的最终 CI 验证 | done | 0.5 | MK-013/014/015/016 | run 48737891550 四个 job 全绿且 lock 无漂移 |
 
 ## M1 · 0.5.0 基线齐平
 

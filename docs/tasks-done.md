@@ -23,3 +23,4 @@
 | MK-014 | 修复首次 CI 报告的问题 | 2026-12-11 | `fmt` / `clippy` / `test` / `build-windows` 四门禁全绿；修正 `optimize_reports_freed_memory` 断言 120→119 |
 | MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | 2026-12-11 | 11 项检查通过并接入 CI；扩展了对 `module.rs` + `module/` 并存布局的支持 |
 | MK-016 | 生成并提交 `Cargo.lock` | 2026-12-11 | 从 CI artifact 入库（344 包）；CI/Release 恢复 `--locked` |
+| MK-018 | `--locked` 下的最终 CI 验证 | 2026-12-11 | run 48737891550 四个 job 全绿，锁文件无漂移 |
