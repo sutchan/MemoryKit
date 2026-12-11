@@ -31,6 +31,14 @@
 - 单元测试断言：`optimize_reports_freed_memory` 的 `optimized` 期望值由 120 修正为 119（默认排除 `explorer.exe`）。
 - 任务台账：`MK-201` 边界用例数由错误的 14 条修正为实际的 13 条；`MK-015` 检查数由 10 修正为 11；已完成项归档至 `docs/tasks-done.md`。
 
+### Added
+
+- `docs/开发准备清单.md`：8 维度 71 项开发前置条件检查表（内容/产出/完成标准/优先级/负责角色/状态），含 13 项阻塞项汇总。
+- PR 模板、Issue 模板（缺陷/功能/安全）与 CODEOWNERS，覆盖安全红线与对外契约路径。
+- CI 新增 `audit`（依赖漏洞审计）与 `coverage`（覆盖率报告）job。
+- `scripts/license-report.sh`：依赖许可清单生成脚本（人工核查用）。
+- `docs/PRD.md` §8.1 配置 schema 版本与迁移契约；`docs/构建与发布.md` §8 回滚触发条件、步骤与兼容性边界。
+
 ### Changed
 
 - `docs/PRD.md` §12.1 新增 Q-01 代码签名决策矩阵（不签名 / OV / EV 三方案），SECURITY.md 补充索引。

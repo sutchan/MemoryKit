@@ -6,9 +6,9 @@
 ## 当前快照（2026-12-11）
 
 - 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库（详见 `docs/tasks-done.md`）。
-- 进行中：无（M0 收尾任务全部完成）。
-- 阻塞：无。
-- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。第六轮 run 48737891550 四个 job 全绿，`--locked` 校验通过。
+- 进行中：MK-021、MK-023、MK-025、MK-026、MK-027、MK-028、MK-029（开发前置准备，见 `docs/开发准备清单.md`）。
+- 阻塞：开发启动前的 13 项阻塞条目已登记在「开发前置准备」小节，其中 7 项已完成或已落地标准，其余 6 项需人工决策或真机操作。
+- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）。
 - **真机验收（2026-12-11，Windows 11 build 26100，管理员模式）**：CLI `status`/`--version`/`/?`/`config show|set`/越界钳制全部通过；`optimize --json` 扫描 435、优化 352、保护跳过 72、回收约 7.8 GiB；`optimize --flush --json` 的 `flushed_modified`/`purged_standby` 均为 `true`（FR-04 通过）。**新发现 ISSUE-06：单次优化耗时 9.7s、`--flush` 17.4s，远超 NFR-03 的 P95 ≤2s。**
 
 ## M0 · 0.1.0 骨架（收尾）
@@ -54,6 +54,20 @@
 | MK-023 | 源码行数回归 NFR-10 目标 | doing | 2 | MK-014 | 已拆 5 个（rules→160、processes→193、config→195、output 225→102、engine 242→220）；剩 engine 220（core 编排逻辑，低于硬上限 250，拆分风险高） |
 | MK-024 | 代码签名决策（PRD Q-01） | todo | 0.5 | — | 决策矩阵已就绪（`docs/PRD.md` §12.1：A 不签名 / B OV / C EV）；待用户 go/no-go，1.0 前定案 |
 | MK-025 | 统一仓库可见性与规范 | doing | 0.1 | — | 仓库公开（已确认 `private: false`）；`docs/项目规范.md` §7.5 改为"保持公开，或按发布策略调整" |
+
+## 开发前置准备（来自 `docs/开发准备清单.md` 阻塞项汇总）
+
+> 清单全文见 `docs/开发准备清单.md`（8 维度 71 项）。下表只登记阻塞开发启动的条目。
+
+| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
+| --- | --- | --- | --- | --- | --- |
+| MK-026 | 依赖漏洞审计与许可合规 | doing | 1 | — | CI `audit` job 常绿（无高危漏洞）；`scripts/license-report.sh` 产出 344 个依赖的许可清单且无 GPL 类传染许可 |
+| MK-027 | 配置 schema 迁移契约落地 | doing | 1 | — | 契约已写入 PRD §8.1；迁移函数化（按版本逐级升级）列入 1.1 评估 |
+| MK-028 | 回滚预案补全与演练 | doing | 1 | MK-204 | 触发条件、步骤、兼容性边界已写入构建与发布 §8；完成一次实际回滚演练并记录耗时 |
+| MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | doing | 0.5 | — | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`CODEOWNERS` 均已入库并生效 |
+| MK-030 | main 分支保护 | todo | 0.5 | MK-029 | 仓库设置：禁止直推、要求 CI 全绿、要求 1 个审查；开启后 CODEOWNERS 生效 |
+| MK-031 | 覆盖率门槛 | todo | 1 | — | CI `coverage` job 产出 lcov 报告；取得基线后设定阈值并接入阻断 |
+| MK-032 | L2 CLI 端到端集成测试 | todo | 2 | — | `optimize --json` 有端到端断言（字段与退出码），不再只靠手工验收 |
 
 ## 已知问题
 

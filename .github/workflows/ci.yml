@@ -47,6 +47,36 @@ jobs:
       - run: cargo clippy -p memorykit-core -p memorykit-cli --all-targets -- -D warnings
       - run: cargo test -p memorykit-core -p memorykit-cli
 
+  # 覆盖率基线：当前仅产出报告供评审，待基线稳定后再设硬阈值（见 docs/tasks.md MK-031）。
+  coverage:
+    name: 覆盖率报告
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      - name: 生成覆盖率报告
+        run: |
+          cargo llvm-cov --locked --workspace --ignore-filename-regex '(\.github|scripts)/' --lcov --output-path lcov.info --summary-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: lcov.info
+          if-no-files-found: error
+
+  # 依赖漏洞审计：发布前必须无已知高危漏洞。
+  audit:
+    name: 依赖漏洞审计
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
   # 验证 Cargo.toml 声明的 rust-version 是否真实可用（依赖升级可能抬高 MSRV）。
   msrv:
     name: MSRV 1.78 编译验证

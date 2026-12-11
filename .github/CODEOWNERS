@@ -1,0 +1,28 @@
+# 代码审查责任人
+# 语法：<路径模式> <@owner1> [@owner2]
+# 说明：CODEOWNERS 在开启分支保护后才会强制生效（见 docs/tasks.md MK-030）。
+
+# 默认审查人
+*                       @sutchan
+
+# 安全红线：关键进程保护清单与平台系统调用层必须由安全负责人审查
+/crates/memorykit-core/src/platform/windows/safe_list.rs   @sutchan
+/crates/memorykit-core/src/platform/windows/               @sutchan
+
+# 核心逻辑（引擎、配置、规则）
+/crates/memorykit-core/src/engine/                        @sutchan
+/crates/memorykit-core/src/config/                         @sutchan
+/crates/memorykit-core/src/rules.rs                        @sutchan
+
+# 对外契约：改这些文件必须同步对应规范文档
+/crates/memorykit-cli/src/                                @sutchan
+/docs/CLI规范.md                                           @sutchan
+/docs/PRD.md                                               @sutchan
+
+# CI 与发布流水线
+/.github/workflows/                                       @sutchan
+/scripts/                                                  @sutchan
+
+# 任务台账
+/docs/tasks.md                                            @sutchan
+/docs/tasks-done.md                                        @sutchan
