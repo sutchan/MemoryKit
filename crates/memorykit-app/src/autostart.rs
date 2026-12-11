@@ -28,8 +28,8 @@ mod imp {
 
         unsafe {
             if enabled {
-                let exe = std::env::current_exe()
-                    .map_err(|err| format!("无法定位程序路径：{err}"))?;
+                let exe =
+                    std::env::current_exe().map_err(|err| format!("无法定位程序路径：{err}"))?;
                 let command = format!("\"{}\"", exe.display());
                 let data = to_wide(&command);
                 let status = RegSetKeyValueW(

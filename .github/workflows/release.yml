@@ -7,13 +7,28 @@ on:
 
 permissions:
   contents: write
+  checks: read
+  actions: read
 
 jobs:
   release:
     name: 构建并发布
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      # 发版前强制校验：该 tag 对应的 commit 必须四个 CI job 全绿。
+      # 防止绕过 main 门禁直接打 tag 生成 Release。
+      - name: 校验 CI 全绿
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $sha = "${{ github.sha }}"
+          $jobs = gh api "repos/${{ github.repository }}/commits/$sha/check-runs" --jq '.check_runs[] | select(.name != "构建并发布") | {name, conclusion}'
+          if (-not $jobs) { Write-Error "未找到该提交的 CI 检查结果，禁止发版"; exit 1 }
+          $jobs | ForEach-Object { $row = $_ | ConvertFrom-Json; Write-Host "$($row.name): $($row.conclusion)"; if ($row.conclusion -ne 'success') { $script:failed = $true } }
+          if ($script:failed) { Write-Error "CI 未全绿，禁止发版"; exit 1 }
 
       - uses: dtolnay/rust-toolchain@stable
 

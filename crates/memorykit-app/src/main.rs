@@ -31,7 +31,11 @@ fn main() -> eframe::Result<()> {
     }
     logging::write(
         Level::Info,
-        &format!("MemoryKit {} 启动（配置：{}）", memorykit_core::VERSION, config_path.display()),
+        &format!(
+            "MemoryKit {} 启动（配置：{}）",
+            memorykit_core::VERSION,
+            config_path.display()
+        ),
     );
 
     let icon_pack = config.tray_icon_pack;

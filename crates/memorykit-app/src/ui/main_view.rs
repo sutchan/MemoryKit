@@ -155,11 +155,7 @@ impl MemoryKitApp {
                         .small()
                         .weak(),
                 );
-                ui.label(
-                    egui::RichText::new("MIT License")
-                        .small()
-                        .weak(),
-                );
+                ui.label(egui::RichText::new("MIT License").small().weak());
                 ui.horizontal(|ui| {
                     ui.label(format!(
                         "{}: {}",

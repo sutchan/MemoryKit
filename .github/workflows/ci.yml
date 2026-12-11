@@ -15,11 +15,20 @@ env:
   RUST_BACKTRACE: 1
 
 jobs:
+  preflight:
+    name: 本地轻量门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: 运行 preflight.ps1
+        shell: pwsh
+        run: ./scripts/preflight.ps1
+
   fmt:
     name: 格式检查
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt
@@ -29,7 +38,7 @@ jobs:
     name: 静态检查与单元测试
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
@@ -42,12 +51,18 @@ jobs:
     name: Windows 构建
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       # 首次运行仓库还没有 Cargo.lock，用 --locked 会直接失败；
       # 等 MK-016 提交锁文件后再改回 `cargo build --workspace --release --locked`。
       - run: cargo build --workspace --release
+      - name: 上传自动生成的 Cargo.lock（供入库）
+        uses: actions/upload-artifact@v4
+        with:
+          name: cargo-lockfile
+          path: Cargo.lock
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
           name: memorykit-windows-x64

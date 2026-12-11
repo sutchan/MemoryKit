@@ -50,11 +50,7 @@ pub struct MemoryKitApp {
 
 impl MemoryKitApp {
     /// 构造应用。
-    pub fn new(
-        cc: &eframe::CreationContext<'_>,
-        config: Config,
-        config_path: PathBuf,
-    ) -> Self {
+    pub fn new(cc: &eframe::CreationContext<'_>, config: Config, config_path: PathBuf) -> Self {
         let cjk_ready = fonts::install_cjk(&cc.egui_ctx);
         let mut lang = Lang::resolve(&config.language);
         if !cjk_ready && lang != Lang::En {

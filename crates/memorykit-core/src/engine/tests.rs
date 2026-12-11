@@ -9,7 +9,8 @@ fn engine(platform: MockPlatform) -> Engine {
 fn optimize_reports_freed_memory() {
     let mut engine = engine(MockPlatform::new().with_freed(256 * 1024 * 1024));
     let report = engine.optimize().unwrap();
-    assert_eq!(report.processes.optimized, 120);
+    // MockPlatform 默认枚举 120 个进程，其中 explorer.exe 命中默认排除规则
+    assert_eq!(report.processes.optimized, 119);
     assert!(report.recovered_bytes() >= 256 * 1024 * 1024);
     assert!(!report.elevated);
     assert!(engine.last_report().is_some());
