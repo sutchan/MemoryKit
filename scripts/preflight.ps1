@@ -150,7 +150,20 @@ foreach ($file in $rustFiles) {
         $name = $match.Groups[1].Value
         $flat = Join-Path $file.DirectoryName "$name.rs"
         $nested = Join-Path $file.DirectoryName "$name\mod.rs"
-        if (-not (Test-Path -LiteralPath $flat) -and -not (Test-Path -LiteralPath $nested)) {
+        # Rust 允许 module.rs + module/ 子模块并存（如 rules.rs + rules/tests.rs）。
+        # 当声明来自 xxx.rs 时，还需检查 xxx/<name>.rs 与 xxx/<name>/mod.rs。
+        $sibling = $null
+        if ($file.Name -ne 'mod.rs' -and $file.BaseName -ne 'lib' -and $file.BaseName -ne 'main') {
+            $dir = Join-Path $file.DirectoryName $file.BaseName
+            $sibling = @((Join-Path $dir "$name.rs"), (Join-Path $dir "$name\mod.rs"))
+        }
+        $found = (Test-Path -LiteralPath $flat) -or (Test-Path -LiteralPath $nested)
+        if (-not $found -and $sibling) {
+            foreach ($candidate in $sibling) {
+                if (Test-Path -LiteralPath $candidate) { $found = $true; break }
+            }
+        }
+        if (-not $found) {
             Fail "$($file.Name) 声明的 mod $name 找不到对应文件"
         }
     }
