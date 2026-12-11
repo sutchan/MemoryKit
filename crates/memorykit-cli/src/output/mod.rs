@@ -2,7 +2,7 @@
 
 use memorykit_core::i18n::{format_bytes, t, Key, Lang};
 
-pub use views::{FailureView, ReportView, StatusView};
+pub use views::{ReportView, StatusView};
 
 mod views;
 
