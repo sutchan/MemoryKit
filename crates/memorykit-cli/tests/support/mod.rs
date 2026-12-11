@@ -66,8 +66,7 @@ impl Sandbox {
 
     /// 预置一份配置文件内容。
     pub fn write_config(&self, body: &str) {
-        let path = self.config_path();
-        if let Err(err) = std::fs::write(&path, body) {
+        if let Err(err) = std::fs::write(self.config_path(), body) {
             panic!("写入配置文件失败：{err}");
         }
     }
@@ -84,9 +83,6 @@ impl Drop for Sandbox {
 /// 不注入额外命令行参数，以免干扰旧版 `/` 参数的翻译逻辑；
 /// 配置文件位置改由 `MEMORYKIT_CONFIG` 环境变量指定。
 /// `MEMORYKIT_SIMULATE=1` 强制使用模拟平台，使统计值在各平台一致且不触碰真实内存。
-///
-/// 子进程会继承 `LLVM_PROFILE_FILE`（`cargo llvm-cov` 设置），若不显式清除，
-/// 子进程与测试进程会写同一个 profraw 文件并互相覆盖，导致覆盖率数据失真。
 pub fn run(sandbox: &Sandbox, args: &[&str]) -> Run {
     let output = Command::new(BIN)
         .args(args)
@@ -94,7 +90,6 @@ pub fn run(sandbox: &Sandbox, args: &[&str]) -> Run {
         .env("MEMORYKIT_CONFIG", sandbox.config_path())
         .env("APPDATA", sandbox.root())
         .env("LOCALAPPDATA", sandbox.root())
-        .env_remove("LLVM_PROFILE_FILE")
         .output()
         .expect("启动 CLI 失败");
 
