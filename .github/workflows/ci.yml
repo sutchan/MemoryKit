@@ -14,6 +14,10 @@ env:
   CARGO_TERM_COLOR: always
   RUST_BACKTRACE: 1
 
+permissions:
+  contents: read
+  checks: write
+
 jobs:
   preflight:
     name: 本地轻量门禁
@@ -69,6 +73,8 @@ jobs:
           if-no-files-found: error
 
   # 依赖漏洞审计：发布前必须无已知高危漏洞。
+  # 现状：vulnerabilities = 0；警告项为 unmaintained/unsound（proc-macro-error、ttf-parser、glib），
+  # 均为信息级，按 RUSTSEC 分类不阻断，但保留在 CI 输出中跟踪。
   audit:
     name: 依赖漏洞审计
     runs-on: ubuntu-latest
@@ -77,6 +83,7 @@ jobs:
       - uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+          severity: unknown,low,medium,high,critical
 
   # 验证 Cargo.toml 声明的 rust-version 是否真实可用（依赖升级可能抬高 MSRV）。
   msrv:
