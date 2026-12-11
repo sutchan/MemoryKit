@@ -1,4 +1,5 @@
 use super::*;
+use memorykit_core::types::{MemorySnapshot, OptimizeReport};
 
 #[test]
 fn bar_is_twenty_cells() {

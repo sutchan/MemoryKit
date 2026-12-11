@@ -127,4 +127,3 @@ impl From<&OptimizeReport> for ReportView {
         }
     }
 }
-

@@ -8,12 +8,7 @@ use crate::types::{OptimizeFailure, OptimizeOptions};
 pub(super) const MAX_FAILURES: usize = 32;
 
 /// 在失败上限内向报告追加一条失败明细。
-pub(super) fn push_failure(
-    failures: &mut Vec<OptimizeFailure>,
-    pid: u32,
-    name: &str,
-    err: &Error,
-) {
+pub(super) fn push_failure(failures: &mut Vec<OptimizeFailure>, pid: u32, name: &str, err: &Error) {
     if failures.len() >= MAX_FAILURES {
         return;
     }
