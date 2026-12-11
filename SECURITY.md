@@ -27,8 +27,10 @@
 
 1. 从官方 Release 下载，核对 `SHA256SUMS.txt`。
 2. 使用 `signtool` 验签（1.0 后若启用签名）。
-3. 自行从源码构建：`cargo build --release --workspace`。
+3. 自行从源码构建：`cargo build --release --workspace --locked`。
 4. 将程序目录加入白名单，而不是关闭实时防护。
+
+是否启用代码签名见 [`docs/PRD.md`](docs/PRD.md) §12.1 的决策矩阵（Q-01）；当前方案为「不签名 + SHA-256 校验」。
 
 ## 报告安全问题
 

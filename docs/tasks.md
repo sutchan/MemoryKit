@@ -52,7 +52,7 @@
 | MK-021 | 补齐需求-任务映射 | doing | 0.5 | — | MO-1（一次成功率 ≥99%）、MO-2（可解释率 100%）在测试计划第 5 节有可量化公式 |
 | MK-022 | 1.1 路线图补 ISSUE-02（TTC 字体） | todo | 0.1 | — | `docs/路线图.md` 1.1 节含 TTC 解析/随包字体条目 |
 | MK-023 | 源码行数回归 NFR-10 目标 | doing | 2 | MK-014 | 已拆 5 个（rules→160、processes→193、config→195、output 225→102、engine 242→220）；剩 engine 220（core 编排逻辑，低于硬上限 250，拆分风险高） |
-| MK-024 | 代码签名决策（PRD Q-01） | todo | 0.5 | — | 1.0 前给出 go/no-go；不签名则在 Release 说明中标注 SmartScreen 风险 |
+| MK-024 | 代码签名决策（PRD Q-01） | todo | 0.5 | — | 决策矩阵已就绪（`docs/PRD.md` §12.1：A 不签名 / B OV / C EV）；待用户 go/no-go，1.0 前定案 |
 | MK-025 | 统一仓库可见性与规范 | doing | 0.1 | — | 仓库公开（已确认 `private: false`）；`docs/项目规范.md` §7.5 改为"保持公开，或按发布策略调整" |
 
 ## 已知问题

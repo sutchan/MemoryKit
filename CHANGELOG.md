@@ -33,6 +33,8 @@
 
 ### Changed
 
+- `docs/PRD.md` §12.1 新增 Q-01 代码签名决策矩阵（不签名 / OV / EV 三方案），SECURITY.md 补充索引。
+- 真机验收发现性能瓶颈（ISSUE-06：单次优化 9.7s，`--flush` 17.4s），登记至 MK-203。
 - CI 新增 `msrv` job（Rust 1.78 `cargo check --locked`）验证 `rust-version` 声明。
 - `build-windows` job 增加 `cargo test -p memorykit-core --locked`，覆盖 Windows 专属模块测试。
 - Release 版本校验改为精确解析 `[workspace.package]` 段，不再依赖 `version` 首次出现位置。
