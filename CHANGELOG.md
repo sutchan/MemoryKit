@@ -34,6 +34,7 @@
 ### Changed
 
 - `Cargo.lock` 已入库（344 个依赖包）；CI 与 Release 恢复 `--locked`，构建可复现。
+- 源码行数治理：拆分 `rules.rs` / `processes.rs` / `config/mod.rs` 至 ≤200 行（MK-023 进行中，剩 3 个文件）。
 - CI 升级 `actions/checkout@v5`（消除 Node 20 弃用告警），新增 `preflight` job。
 - Release workflow 增加「CI 全绿」前置校验，防止绕过 main 门禁直接打 tag 发版。
 - `docs/项目规范.md` §7.5 更新为仓库公开策略，与实际可见性一致。
