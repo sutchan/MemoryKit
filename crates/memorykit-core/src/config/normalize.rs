@@ -24,7 +24,10 @@ pub(super) fn normalized(mut config: Config) -> (Config, Vec<ConfigWarning>) {
         let clamped = config
             .interval_secs
             .clamp(INTERVAL_MIN_SECS, INTERVAL_MAX_SECS);
-        warnings.push(ConfigWarning::IntervalClamped(config.interval_secs, clamped));
+        warnings.push(ConfigWarning::IntervalClamped(
+            config.interval_secs,
+            clamped,
+        ));
         config.interval_secs = clamped;
     }
 

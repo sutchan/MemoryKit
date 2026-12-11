@@ -51,10 +51,10 @@ jobs:
       - run: cargo clippy -p memorykit-core -p memorykit-cli --all-targets -- -D warnings
       - run: cargo test -p memorykit-core -p memorykit-cli
 
-  # 覆盖率基线：行覆盖 63.21%（run 48763294128 的 lcov.info，682/1079 行），
-  # 函数覆盖 67.16%（90/134）。
-  # --fail-under-lines 取略低于基线的整数作为首版门槛，防止覆盖率倒退；
-  # 待 CI 实测新基线后再收紧（见 docs/tasks.md MK-031）。
+  # 覆盖率基线：行覆盖 79.34%（run 48800961906 的 lcov.info，891/1123 行），
+  # 函数覆盖 83.57%（117/140）。
+  # --fail-under-lines 取略低于基线的整数作为门槛，防止覆盖率倒退；
+  # 收紧阈值时以最新一次 coverage artifact 的实测值为准（见 docs/tasks.md MK-031）。
   coverage:
     name: 覆盖率报告
     runs-on: ubuntu-latest
@@ -68,7 +68,7 @@ jobs:
       - name: 生成覆盖率报告
         run: |
           # 与 test job 一致：GUI（memorykit-app）依赖 winit/glow，Linux 上不编译。
-          cargo llvm-cov --locked -p memorykit-core -p memorykit-cli --ignore-filename-regex '(\.github|scripts)/' --lcov --output-path lcov.info --summary-only --fail-under-lines 60
+          cargo llvm-cov --locked -p memorykit-core -p memorykit-cli --ignore-filename-regex '(\.github|scripts)/' --lcov --output-path lcov.info --summary-only --fail-under-lines 75
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-report

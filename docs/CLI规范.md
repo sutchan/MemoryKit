@@ -12,6 +12,15 @@
 | `-h, --help` | 帮助 |
 | `-V, --version` | 版本 |
 
+### 1.1 环境变量
+
+| 变量 | 作用 |
+| --- | --- |
+| `MEMORYKIT_CONFIG` | 配置文件绝对路径；优先级高于 `--config` 与 `%APPDATA%\MemoryKit\config.json` |
+| `MEMORYKIT_SIMULATE` | 置为非空值时强制使用模拟平台，不触碰真实系统内存；`status --json` 的 `simulated` 字段为 `true` |
+
+`MEMORYKIT_SIMULATE` 仅供自动化测试与人工排查使用，正式使用不应设置。
+
 ## 2. 子命令
 
 ### 2.1 `status`
@@ -104,13 +113,15 @@ recovered_bytes=764411904 optimized=201 excluded=12 failed=0
 
 四个键名是脚本契约的一部分，与界面语言无关。
 
+`--quiet` 的契约是**只输出一行**：不追加提示行、警告行或任何其他内容。
+
 ### 2.3 `config`
 
 | 操作 | 说明 |
 | --- | --- |
 | `config path` | 打印配置文件绝对路径 |
 | `config show [--json]` | 打印当前配置 |
-| `config set <KEY> <VALUE>` | 修改并保存（越界/未知值直接报错） |
+| `config set <KEY> <VALUE>` | 修改并保存（未知键或越界取值直接报错，退出码 2） |
 
 可用键（与 `docs/PRD.md` 第 8 节一致）：
 
@@ -152,6 +163,9 @@ memorykit config set exclusions "explorer.exe|dwm.exe"
 | 1 | 运行失败（枚举失败、磁盘错误等） | 读 stderr 文本 |
 | 2 | 参数错误 | 修正调用 |
 | 3 | 需要管理员权限 | 以 UAC 提权重试，或去掉 `--flush` / `--include-services` |
+
+触发退出码 2 的情形：clap 解析失败（未知选项、类型不匹配）、`config set` 的未知键或越界取值、
+无法识别的旧版 `/X` 参数。
 
 ## 5. 脚本示例
 

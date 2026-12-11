@@ -60,7 +60,10 @@ fn sorted_keys(value: &Value) -> Vec<String> {
 }
 
 fn sorted_expected(fields: &[&str]) -> Vec<String> {
-    let mut expected = fields.iter().map(|f| f.to_string()).collect::<Vec<String>>();
+    let mut expected = fields
+        .iter()
+        .map(|f| f.to_string())
+        .collect::<Vec<String>>();
     expected.sort();
     expected
 }

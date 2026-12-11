@@ -38,6 +38,9 @@
 - CI 新增 `audit`（依赖漏洞审计）与 `coverage`（覆盖率报告）job。
 - `scripts/license-report.sh`：依赖许可清单生成脚本（人工核查用）。
 - `docs/PRD.md` §8.1 配置 schema 版本与迁移契约；`docs/构建与发布.md` §8 回滚触发条件、步骤与兼容性边界。
+- L2 CLI 端到端集成测试：`crates/memorykit-cli/tests/cli_json.rs`（JSON 字段契约、计数一致性、失败明细可解释性、`--quiet` 单行）与 `cli_exit_codes.rs`（四种退出码、旧版 `/` 参数兼容、配置读写与损坏回退）。子进程注入 `MEMORYKIT_SIMULATE=1` 强制使用模拟平台，Linux 与 Windows 结果一致，不触碰真实系统内存。
+- 退出码映射模块 `crates/memorykit-cli/src/exit.rs`：库层错误到 0/1/2/3 的映射，含单元测试。
+- `MEMORYKIT_SIMULATE` 环境变量：置为非空值时强制使用模拟平台，供端到端测试与人工排查使用。
 
 ### Changed
 
@@ -54,13 +57,19 @@
 - CI 升级 `actions/checkout@v5`（消除 Node 20 弃用告警），新增 `preflight` job。
 - Release workflow 增加「CI 全绿」前置校验，防止绕过 main 门禁直接打 tag 发版。
 - `docs/项目规范.md` §7.5 更新为仓库公开策略，与实际可见性一致。
+- `config set` 的未知键与越界取值改为退出码 2（原为 1），与 `docs/CLI规范.md` §4 对齐；错误信息前缀为「参数错误：」。
+- `optimize --quiet` 严格只输出一行摘要，不再追加运行模式提示行。
+- 配置文件损坏不再静默：产出 `ConfigWarning::Unreadable` 告警，CLI 与 GUI 均提示「配置文件无法读取或解析」。
+- `config` 模块的归一化逻辑拆至 `config/normalize.rs`，`config/mod.rs` 降至 154 行。
+- CI `coverage` job 设置阻断门槛 `--fail-under-lines 75`（实测基线：行覆盖 79.34%、函数覆盖 83.57%）。
+- main 分支保护已启用：7 项必需状态检查（strict）、要求 1 个审查、废弃陈旧审查、线性历史、禁止 force push 与删除分支。
 
 ### Known Issues
 
 - 本机无 Rust 工具链，编译验证全部依赖 CI（见 `docs/tasks.md` ISSUE-01）。
 - 托盘菜单与 egui 事件循环的兼容性待真机验证（ISSUE-03）。
 - 未做代码签名，可能触发 SmartScreen / 杀软拦截（ISSUE-04 / Q-01）。
-- 6 个 Rust 源文件为 202–242 行，超出 NFR-10 的 200 行目标（MK-023 跟进）。
+- 仅 `engine/mod.rs` 为 220 行，超出 NFR-10 的 200 行目标（低于 250 硬上限，拆分风险高，MK-023 跟进）。
 
 ---
 

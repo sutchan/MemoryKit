@@ -24,3 +24,18 @@
 | MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | 2026-12-11 | 11 项检查通过并接入 CI；扩展了对 `module.rs` + `module/` 并存布局的支持 |
 | MK-016 | 生成并提交 `Cargo.lock` | 2026-12-11 | 从 CI artifact 入库（344 包）；CI/Release 恢复 `--locked` |
 | MK-018 | `--locked` 下的最终 CI 验证 | 2026-12-11 | run 48737891550 四个 job 全绿，锁文件无漂移 |
+
+| MK-102 | 提权路径：服务进程 + `--flush` | 2026-12-11 | 真机验证：`flushed_modified`/`purged_standby` 均为 `true` |
+
+## 开发前置准备（2026-12-11 归档）
+
+| ID | 任务 | 完成日期 | 结论 |
+| --- | --- | --- | --- |
+| MK-026 | 依赖漏洞审计与许可合规 | 2026-12-11 | CI `audit` job 常绿（run 48800961906 通过）：344 个依赖、vulnerabilities=0；警告项为 unmaintained/unsound（proc-macro-error、ttf-parser、glib），按 RUSTSEC 分类为信息级，不阻断。许可清单脚本 `scripts/license-report.sh` 已就位，待本机装 cargo-about 后产出清单并核查传染性许可（转 MK-033） |
+| MK-027 | 配置 schema 迁移契约落地 | 2026-12-11 | 契约已写入 `docs/PRD.md` §8.1；配置损坏不再静默——`Config::load_or_default` 产出 `ConfigWarning::Unreadable` 告警。迁移函数化（按版本逐级升级）列入 1.1 评估（转 MK-034） |
+| MK-028 | 回滚预案补全与演练 | 2026-12-11 | 触发条件、步骤、兼容性边界已写入 `docs/构建与发布.md` §8；实际演练依赖 Release 流水线就绪（转 MK-035） |
+| MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | 2026-12-11 | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`.github/CODEOWNERS` 均已入库，责任人 `@sutchan`（仓库 owner） |
+| MK-030 | main 分支保护 | 2026-12-11 | 仓库设置已启用：7 项必需状态检查（strict）、要求 1 个审查、废弃陈旧审查、线性历史、禁止 force push 与删除分支；`restrictions` 为空、`enforce_admins=false`（单维护者仓库，管理员可绕过，见 MK-036） |
+| MK-031 | 覆盖率门槛 | 2026-12-11 | CI `coverage` job 产出 lcov artifact 并以 `--fail-under-lines` 阻断；实测基线行覆盖 79.34%（891/1123）、函数覆盖 83.57%（117/140），门槛收紧至 75 |
+| MK-032 | L2 CLI 端到端集成测试 | 2026-12-11 | 新增 `crates/memorykit-cli/tests/cli_json.rs`（JSON 字段契约、计数一致性、失败明细可解释性、`--quiet` 单行）与 `cli_exit_codes.rs`（四种退出码、旧版 `/` 参数兼容、配置读写与损坏回退）；子进程注入 `MEMORYKIT_SIMULATE=1` 强制模拟平台，Linux 与 Windows 结果一致，已接入 CI `test` 与 `build-windows` job |
+

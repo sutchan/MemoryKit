@@ -5,21 +5,13 @@
 
 ## 当前快照（2026-12-11）
 
-- 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库（详见 `docs/tasks-done.md`）。
-- 进行中：MK-021、MK-023、MK-025、MK-026、MK-027、MK-028、MK-029（开发前置准备，见 `docs/开发准备清单.md`）。
-- 阻塞：开发启动前的 13 项阻塞条目已登记在「开发前置准备」小节，其中 7 项已完成或已落地标准，其余 6 项需人工决策或真机操作。
+- 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库 + 7 项开发前置任务（MK-026~032，详见 `docs/tasks-done.md`）。
+- 进行中：MK-021、MK-023、MK-025（见「跨模块补漏」）。
+- 阻塞：开发启动前的 13 项阻塞条目已登记在「开发前置准备」小节，其中 10 项已完成或已落地标准；剩余 3 项需人工决策或真机操作（MK-024 代码签名、MK-203 性能 profile、真机验收 MK-101/103~106）。
 - M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）。
 - **真机验收（2026-12-11，Windows 11 build 26100，管理员模式）**：CLI `status`/`--version`/`/?`/`config show|set`/越界钳制全部通过；`optimize --json` 扫描 435、优化 352、保护跳过 72、回收约 7.8 GiB；`optimize --flush --json` 的 `flushed_modified`/`purged_standby` 均为 `true`（FR-04 通过）。**新发现 ISSUE-06：单次优化耗时 9.7s、`--flush` 17.4s，远超 NFR-03 的 P95 ≤2s。**
+- **CI 现状（run 48800961906）**：7 个 job 中 6 个通过（preflight / test / coverage / audit / msrv / build-windows），`fmt` 报 3 处格式差异并已按其输出逐字修正，待下一轮验证。覆盖率实测基线：行覆盖 79.34%（891/1123）、函数覆盖 83.57%（117/140），门槛收紧至 75。
 
-## M0 · 0.1.0 骨架（收尾）
-
-| ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
-| --- | --- | --- | --- | --- | --- |
-| MK-013 | 首次编译验证 | done | 0.5 | MK-014 | 第五轮 run 四个 job 全绿 |
-| MK-014 | 修复首次 CI 报告的问题 | done | 1 | — | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿（共修 19 处格式 + 7 处 clippy + 5 处编译错误） |
-| MK-015 | 本地轻量门禁 `scripts/preflight.ps1` | done | 0.5 | — | 11 项检查通过；已接入 CI `preflight` job（run 48737270559 通过） |
-| MK-016 | 生成并提交 `Cargo.lock` | done | 0.5 | CI build artifact | 锁文件入库（344 个依赖包）；CI/Release 恢复 `--locked` |
-| MK-018 | `--locked` 下的最终 CI 验证 | done | 0.5 | MK-013/014/015/016 | run 48737891550 四个 job 全绿且 lock 无漂移 |
 
 ## M1 · 0.5.0 基线齐平
 
@@ -28,7 +20,6 @@
 | ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
 | --- | --- | --- | --- | --- | --- |
 | MK-101 | 真机跑通非提权优化，比对任务管理器 | todo | 1 | M0 出口 | 回收量与任务管理器差值 ≤20% 或 ≤64 MB（禁止用"同数量级"这类不可衡量表述） |
-| MK-102 | 提权路径：服务进程 + `--flush` | done | 1 | MK-101 | 真机验证：`flushed_modified`/`purged_standby` 均为 `true`（2026-12-11） |
 | MK-103 | 托盘菜单联调（显示/优化/退出） | todo | 0.5 | MK-101 | 勾选项：显示主窗口生效 / 立即优化生效 / 退出生效 |
 | MK-104 | 图标包切换即时生效 | todo | 0.5 | MK-103 | 4 套配色按 `icon.rs` 的 `PALETTES` 色值切换正确 |
 | MK-105 | 开机自启写入与删除验证 | todo | 0.5 | MK-101 | `reg query HKCU\...\Run /v MemoryKit` 在写入后可见、删除后不存在 |
@@ -61,13 +52,12 @@
 
 | ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
 | --- | --- | --- | --- | --- | --- |
-| MK-026 | 依赖漏洞审计与许可合规 | doing | 1 | — | CI `audit` job 常绿（实测 344 个依赖、vulnerabilities=0）；许可清单脚本已就位（`scripts/license-report.sh`），待本机装 cargo-about 后产出清单并核查传染性许可 |
-| MK-027 | 配置 schema 迁移契约落地 | doing | 1 | — | 契约已写入 PRD §8.1；迁移函数化（按版本逐级升级）列入 1.1 评估 |
-| MK-028 | 回滚预案补全与演练 | doing | 1 | MK-204 | 触发条件、步骤、兼容性边界已写入构建与发布 §8；完成一次实际回滚演练并记录耗时 |
-| MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | done | 0.5 | — | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`CODEOWNERS` 均已入库（MK-030 开启分支保护后 CODEOWNERS 生效） |
-| MK-030 | main 分支保护 | todo | 0.5 | MK-029 | 仓库设置：禁止直推、要求 CI 全绿、要求 1 个审查；开启后 CODEOWNERS 生效（需仓库管理员在 GitHub 设置中操作） |
-| MK-031 | 覆盖率门槛 | todo | 1 | — | CI `coverage` job 产出 lcov 报告；取得基线后设定阈值并接入阻断 |
-| MK-032 | L2 CLI 端到端集成测试 | todo | 2 | — | `optimize --json` 有端到端断言（字段与退出码），不再只靠手工验收 |
+| MK-033 | 依赖许可清单产出与传染性许可核查 | todo | 0.5 | MK-026 | 产出含 344 个依赖许可证类型的清单，确认无 GPL/AGPL 等传染性许可冲突 |
+| MK-034 | 配置 schema 迁移函数化 | todo | 1 | MK-027 | `Config::load` 按 schema 版本逐级升级（v1→v2 等），1.1 评估后确定是否进入该版本 |
+| MK-035 | 回滚预案实操演练 | todo | 0.5 | MK-204 | 按 `docs/构建与发布.md` §8 步骤实际回滚一次，记录耗时与遇到的问题 |
+| MK-036 | 分支保护的管理员绕过豁免 | todo | 0.5 | MK-030 | `enforce_admins` 置为 `true`，或书面确认单维护者仓库保留绕过权限的理由 |
+| MK-037 | CI action 固定到 commit SHA | todo | 0.5 | MK-030 | `ci.yml` / `release.yml` 中的第三方 action 全部使用 40 位 commit SHA，注释保留版本号 |
+
 
 ## 已知问题
 

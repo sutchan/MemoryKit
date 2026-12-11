@@ -122,7 +122,10 @@ impl Config {
     pub fn load_or_default(path: &Path) -> (Self, Vec<ConfigWarning>) {
         match Self::load(path) {
             Ok((config, warnings)) => (config, warnings),
-            Err(err) => (Self::default(), vec![ConfigWarning::Unreadable(err.to_string())]),
+            Err(err) => (
+                Self::default(),
+                vec![ConfigWarning::Unreadable(err.to_string())],
+            ),
         }
     }
 
