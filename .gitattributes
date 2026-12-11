@@ -1,0 +1,7 @@
+# 统一按文本处理，检出时使用 LF（与 scripts/preflight.ps1 的行尾检查一致）。
+* text=auto eol=lf
+
+# 明确的二进制类型，避免被当成文本 diff。
+*.exe binary
+*.png binary
+*.ico binary

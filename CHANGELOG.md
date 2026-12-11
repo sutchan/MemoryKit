@@ -1,0 +1,38 @@
+# 变更日志
+
+格式遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [SemVer](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### Added
+
+- 工程骨架：`memorykit-core` / `memorykit-cli` / `memorykit-app` 三 crate workspace。
+- 核心引擎：内存快照、进程工作集修剪、Modified/Standby 列表刷新、失败明细上限 32 条。
+- 安全护栏：关键进程保护清单（`lsass`、`csrss`、`dwm`、`MsMpEng` 等），后台进程需显式开启。
+- 配置系统：单文件 JSON、原子写入、越界值钳制并告警、兼容 `|a.exe|b.exe|` 字符串。
+- 排除规则：`|` `,` `;` 换行分隔 + `*` `?` 通配，大小写不敏感。
+- 多语言：en-US / zh-CN / zh-TW，编译期内嵌，缺文案即编译失败；缺 CJK 字体时降级英语。
+- CLI：`status` / `optimize` / `config`，`--json` 结构化输出，退出码 0/1/2/3。
+- CLI 兼容层：旧版 `/O` `/F` `/E` `/?` 自动翻译。
+- GUI：egui 主窗口、选项窗口、托盘菜单、开机自启、单实例、程序化生成图标。
+- 文档：PRD、架构设计、CLI 规范、UI 规范、测试计划、构建发布、路线图、项目规范、用户手册、任务清单。
+- CI：Linux 格式/静态检查/单元测试，Windows 全量构建；tag 触发 Release 草稿。
+
+### Known Issues
+
+- 本机无 Rust 工具链，代码尚未经过编译验证（见 `docs/tasks.md` ISSUE-01）。
+- 托盘菜单与 egui 事件循环的兼容性待真机验证（ISSUE-03）。
+- 未做代码签名，可能触发 SmartScreen / 杀软拦截（ISSUE-04）。
+
+---
+
+## 基线对照
+
+| Reduce Memory v1.8 | MemoryKit |
+| --- | --- |
+| `/O` `/E` `/F` `/?` | 兼容翻译 + 现代子命令 |
+| 阈值默认 20%、间隔 3–99999 s | 同语义，配置层统一钳制 |
+| "已回收 480 MB" 单行提示 | 结构化报告 + `--json` |
+| 4 套托盘图标包 | 4 套程序化绘制配色 |
+| 30 种语言 | 1.0 内置 3 种，其余走社区贡献 |
+| 修复 >512 操作崩溃 | 失败明细上限 32，进程数无上限 |

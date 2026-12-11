@@ -1,0 +1,24 @@
+# Rust 构建产物
+/target/
+**/*.rs.bk
+
+# 提示：Cargo.lock 必须入库（锁文件属于仓库资产），不要加入忽略列表。
+
+# IDE / 编辑器（含智能体工作区配置）
+.codebuddy/
+.workbuddy/
+.trae/
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
+*.code-workspace.bak
+
+# 本地运行产物
+*.log
+/logs/
+/dist/
+/artifacts/
+*.pdb

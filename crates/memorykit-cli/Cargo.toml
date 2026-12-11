@@ -1,0 +1,17 @@
+[package]
+name = "memorykit-cli"
+description = "MemoryKit 命令行：状态查询、单次优化、配置管理"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "memorykit"
+path = "src/main.rs"
+
+[dependencies]
+memorykit-core = { path = "../memorykit-core" }
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
