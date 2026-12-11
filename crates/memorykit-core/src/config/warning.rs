@@ -27,7 +27,8 @@ impl ConfigWarning {
                 format!("托盘图标包 {value} 不存在，已回退到第 1 套")
             }
             ConfigWarning::NewerSchema(version) => {
-                format!("配置文件 schema v{version} 比程序支持的 v{super::SCHEMA_VERSION} 更新，已按兼容模式读取")
+                let current = super::SCHEMA_VERSION;
+                format!("配置文件 schema v{version} 比程序支持的 v{current} 更新，已按兼容模式读取")
             }
             ConfigWarning::UnknownLanguage(tag) => format!("未知语言 {tag}，已回退到自动检测"),
         }
