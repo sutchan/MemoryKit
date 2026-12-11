@@ -3,10 +3,6 @@
 //! 设计原则：**任何非法值都不报错中断，而是钳制到合法区间并产出警告**，
 //! 保证用户手改 JSON 写错时程序仍能启动（对应 PRD 的 NFR-05）。
 
-pub use warning::ConfigWarning;
-
-mod warning;
-
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -29,6 +25,7 @@ pub const THRESHOLD_MAX_PERCENT: u8 = 99;
 /// 内置托盘图标包数量。
 pub const ICON_PACK_COUNT: u8 = 4;
 
+mod warning;
 pub use warning::ConfigWarning;
 
 /// 持久化配置。
