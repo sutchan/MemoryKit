@@ -61,11 +61,11 @@
 
 | ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
 | --- | --- | --- | --- | --- | --- |
-| MK-026 | 依赖漏洞审计与许可合规 | doing | 1 | — | CI `audit` job 常绿（无高危漏洞）；`scripts/license-report.sh` 产出 344 个依赖的许可清单且无 GPL 类传染许可 |
+| MK-026 | 依赖漏洞审计与许可合规 | doing | 1 | — | CI `audit` job 常绿（实测 344 个依赖、vulnerabilities=0）；许可清单脚本已就位（`scripts/license-report.sh`），待本机装 cargo-about 后产出清单并核查传染性许可 |
 | MK-027 | 配置 schema 迁移契约落地 | doing | 1 | — | 契约已写入 PRD §8.1；迁移函数化（按版本逐级升级）列入 1.1 评估 |
 | MK-028 | 回滚预案补全与演练 | doing | 1 | MK-204 | 触发条件、步骤、兼容性边界已写入构建与发布 §8；完成一次实际回滚演练并记录耗时 |
-| MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | doing | 0.5 | — | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`CODEOWNERS` 均已入库并生效 |
-| MK-030 | main 分支保护 | todo | 0.5 | MK-029 | 仓库设置：禁止直推、要求 CI 全绿、要求 1 个审查；开启后 CODEOWNERS 生效 |
+| MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | done | 0.5 | — | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`CODEOWNERS` 均已入库（MK-030 开启分支保护后 CODEOWNERS 生效） |
+| MK-030 | main 分支保护 | todo | 0.5 | MK-029 | 仓库设置：禁止直推、要求 CI 全绿、要求 1 个审查；开启后 CODEOWNERS 生效（需仓库管理员在 GitHub 设置中操作） |
 | MK-031 | 覆盖率门槛 | todo | 1 | — | CI `coverage` job 产出 lcov 报告；取得基线后设定阈值并接入阻断 |
 | MK-032 | L2 CLI 端到端集成测试 | todo | 2 | — | `optimize --json` 有端到端断言（字段与退出码），不再只靠手工验收 |
 
