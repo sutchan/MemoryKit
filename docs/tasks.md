@@ -10,7 +10,7 @@
 - 阻塞：开发启动前的 13 项阻塞条目已登记在「开发前置准备」小节，其中 10 项已完成或已落地标准；剩余 3 项需人工决策或真机操作（MK-024 代码签名、MK-203 性能 profile、真机验收 MK-101/103~106）。
 - M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）。
 - **真机验收（2026-12-11，Windows 11 build 26100，管理员模式）**：CLI `status`/`--version`/`/?`/`config show|set`/越界钳制全部通过；`optimize --json` 扫描 435、优化 352、保护跳过 72、回收约 7.8 GiB；`optimize --flush --json` 的 `flushed_modified`/`purged_standby` 均为 `true`（FR-04 通过）。**新发现 ISSUE-06：单次优化耗时 9.7s、`--flush` 17.4s，远超 NFR-03 的 P95 ≤2s。**
-- **CI 现状（run 48800961906）**：7 个 job 中 6 个通过（preflight / test / coverage / audit / msrv / build-windows），`fmt` 报 3 处格式差异并已按其输出逐字修正，待下一轮验证。覆盖率实测基线：行覆盖 79.34%（891/1123）、函数覆盖 83.57%（117/140），门槛收紧至 75。
+- **CI 现状（run 48802529001）**：8 个 job 全部通过（preflight / fmt / test+clippy / coverage / audit / msrv / build-windows / Security audit）。覆盖率实测基线：行覆盖 79.45%（897/1129）、函数覆盖 83.57%（117/140），门槛 75 生效。
 
 
 ## M1 · 0.5.0 基线齐平

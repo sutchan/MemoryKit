@@ -61,7 +61,7 @@
 - `optimize --quiet` 严格只输出一行摘要，不再追加运行模式提示行。
 - 配置文件损坏不再静默：产出 `ConfigWarning::Unreadable` 告警，CLI 与 GUI 均提示「配置文件无法读取或解析」。
 - `config` 模块的归一化逻辑拆至 `config/normalize.rs`，`config/mod.rs` 降至 154 行。
-- CI `coverage` job 设置阻断门槛 `--fail-under-lines 75`（实测基线：行覆盖 79.34%、函数覆盖 83.57%）。
+- CI `coverage` job 设置阻断门槛 `--fail-under-lines 75`（实测基线：行覆盖 79.45%、函数覆盖 83.57%）。
 - main 分支保护已启用：7 项必需状态检查（strict）、要求 1 个审查、废弃陈旧审查、线性历史、禁止 force push 与删除分支。
 
 ### Known Issues

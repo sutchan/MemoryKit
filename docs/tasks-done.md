@@ -36,6 +36,6 @@
 | MK-028 | 回滚预案补全与演练 | 2026-12-11 | 触发条件、步骤、兼容性边界已写入 `docs/构建与发布.md` §8；实际演练依赖 Release 流水线就绪（转 MK-035） |
 | MK-029 | 协作工具化（PR/Issue 模板、CODEOWNERS） | 2026-12-11 | `.github/pull_request_template.md`、`ISSUE_TEMPLATE/` 三模板、`.github/CODEOWNERS` 均已入库，责任人 `@sutchan`（仓库 owner） |
 | MK-030 | main 分支保护 | 2026-12-11 | 仓库设置已启用：7 项必需状态检查（strict）、要求 1 个审查、废弃陈旧审查、线性历史、禁止 force push 与删除分支；`restrictions` 为空、`enforce_admins=false`（单维护者仓库，管理员可绕过，见 MK-036） |
-| MK-031 | 覆盖率门槛 | 2026-12-11 | CI `coverage` job 产出 lcov artifact 并以 `--fail-under-lines` 阻断；实测基线行覆盖 79.34%（891/1123）、函数覆盖 83.57%（117/140），门槛收紧至 75 |
+| MK-031 | 覆盖率门槛 | 2026-12-11 | CI `coverage` job 产出 lcov artifact 并以 `--fail-under-lines` 阻断；实测基线行覆盖 79.45%（897/1129）、函数覆盖 83.57%（117/140），门槛收紧至 75（run 48802529001 通过） |
 | MK-032 | L2 CLI 端到端集成测试 | 2026-12-11 | 新增 `crates/memorykit-cli/tests/cli_json.rs`（JSON 字段契约、计数一致性、失败明细可解释性、`--quiet` 单行）与 `cli_exit_codes.rs`（四种退出码、旧版 `/` 参数兼容、配置读写与损坏回退）；子进程注入 `MEMORYKIT_SIMULATE=1` 强制模拟平台，Linux 与 Windows 结果一致，已接入 CI `test` 与 `build-windows` job |
 
