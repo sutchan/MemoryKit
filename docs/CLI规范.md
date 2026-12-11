@@ -60,7 +60,7 @@ JSON 输出（字段固定，供脚本消费）：
 | `--include-services` | 包含服务与后台进程（需管理员） |
 | `--pid <PID>` | 只优化指定进程 |
 | `--json` | 输出完整报告 JSON |
-| `--quiet` | 只输出一行 `key=value` 摘要，适合计划任务 |
+| `--quiet` | 只输出一行 `key=value` 摘要，适合计划任务（键名固定英文，不随语言变化） |
 
 ```bash
 memorykit optimize
@@ -94,7 +94,15 @@ JSON 报告字段：
 }
 ```
 
-`failures` 最多 32 条，元素为 `{pid, name, reason}`。
+`failures` 最多 32 条，元素为 `{pid, name, reason}`。刷新 Modified / Standby 失败时也会产生一条 `pid=0` 的条目，`name` 为 `modified page list` 或 `standby list`。
+
+`--quiet` 的输出形如：
+
+```
+recovered_bytes=764411904 optimized=201 excluded=12 failed=0
+```
+
+四个键名是脚本契约的一部分，与界面语言无关。
 
 ### 2.3 `config`
 
@@ -172,5 +180,6 @@ if ($r.recovered_bytes -lt 100MB) { Write-EventLog -LogName Application -Source 
 ## 6. 稳定性承诺
 
 - 1.0 起，`status --json` 与 `optimize --json` 的字段**只增不减**；新增字段不影响旧脚本。
+- `--quiet` 的四个键名（`recovered_bytes` / `optimized` / `excluded` / `failed`）同样只增不减。
 - 字段语义变更必须 bump MAJOR。
 - 文本输出格式不承诺稳定，脚本请使用 `--json`。

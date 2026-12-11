@@ -133,11 +133,6 @@ impl MemoryKitApp {
                                 }
                             }
                         });
-                    ui.label(
-                        egui::RichText::new(t(lang, Key::OptIconPackCustom))
-                            .small()
-                            .weak(),
-                    );
                 });
 
                 ui.separator();

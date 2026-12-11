@@ -11,7 +11,7 @@ Feature-parity target: [Sordum Reduce Memory v1.8](https://www.sordum.org/9197/r
 - **One-click reclaim** — trims process working sets via `EmptyWorkingSet` (≈0.3–1 s for ~200 processes).
 - **Optional deep clean** — flush the Modified Page List and purge the Standby List (administrator required).
 - **Safety rails** — `lsass`, `csrss`, `dwm`, `MsMpEng` and friends are never touched, not even configurable away.
-- **Explainable reports** — every run yields `{scanned, optimized, excluded, failed, skipped, failures[]}`; CLI supports `--json`.
+- **Explainable reports** — every run yields `{scanned, optimized, excluded, failed, skipped_small, skipped_protected, failures[]}`; CLI supports `--json`.
 - **Threshold auto optimization** — runs only when usage exceeds the threshold *and* the interval has elapsed (3–99999 s, clamped).
 - **Zero network** — no requests, no telemetry; logs contain only process names and PIDs.
 - **Single-file portable** — two executables, no runtime dependencies.
@@ -45,7 +45,9 @@ The GUI crate targets Windows and is built by the `build-windows` CI job.
 
 ## Documentation
 
-Primary documents are written in Chinese; see [docs/PRD.md](docs/PRD.md), [docs/架构设计.md](docs/架构设计.md) (architecture), [docs/CLI规范.md](docs/CLI规范.md) (CLI contract).
+Primary documents are written in Chinese; see [docs/PRD.md](docs/PRD.md), [docs/架构设计.md](docs/架构设计.md) (architecture), [docs/CLI规范.md](docs/CLI规范.md) (CLI contract), [docs/用户手册.md](docs/用户手册.md) (user manual).
+
+Run `pwsh -File scripts/preflight.ps1` for the local gate that needs no Rust toolchain.
 
 ## Compatibility
 

@@ -159,13 +159,10 @@ pub fn print_status(lang: Lang, view: &StatusView) {
 /// 打印优化报告。
 pub fn print_report(lang: Lang, view: &ReportView, quiet: bool) {
     if quiet {
+        // 计划任务与脚本消费的形态：键名固定为英文，不随界面语言变化。
         println!(
-            "{}={} optimized={} excluded={} failed={}",
-            t(lang, Key::LabelRecovered),
-            format_bytes(view.recovered_bytes),
-            view.optimized,
-            view.excluded,
-            view.failed
+            "recovered_bytes={} optimized={} excluded={} failed={}",
+            view.recovered_bytes, view.optimized, view.excluded, view.failed
         );
         return;
     }

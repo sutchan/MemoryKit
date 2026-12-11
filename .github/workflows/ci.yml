@@ -45,7 +45,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo build --workspace --release --locked
+      # 首次运行仓库还没有 Cargo.lock，用 --locked 会直接失败；
+      # 等 MK-016 提交锁文件后再改回 `cargo build --workspace --release --locked`。
+      - run: cargo build --workspace --release
       - uses: actions/upload-artifact@v4
         with:
           name: memorykit-windows-x64

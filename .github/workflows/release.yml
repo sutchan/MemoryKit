@@ -33,7 +33,8 @@ jobs:
           }
 
       - name: 构建
-        run: cargo build --workspace --release --locked
+        # 与 CI 保持一致：锁文件入库后再启用 --locked（见 docs/tasks.md MK-016）。
+        run: cargo build --workspace --release
 
       - name: 打包产物
         shell: pwsh
