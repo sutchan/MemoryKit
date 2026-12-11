@@ -23,6 +23,7 @@
 | MK-014 | 修复首次 CI 报告的问题（API 签名、依赖版本、rustfmt 格式） | todo | `fmt` / `clippy` / `test` / `build-windows` 四个门禁全绿 |
 | MK-015 | 本机轻量门禁 `scripts/preflight.ps1`（零工具链可跑） | done | 10 项检查通过，仅 `Cargo.lock` 告警 |
 | MK-016 | 生成并提交 `Cargo.lock`（锁定依赖，必须入库） | blocked | 需一台装有 Rust 的机器执行 `cargo generate-lockfile` |
+| MK-017 | 全量文档审查（14 篇 vs 代码逐项对账） | done | 13 处不一致已修，见 `CHANGELOG.md` |
 
 ## M1 · 0.5.0 基线齐平
 

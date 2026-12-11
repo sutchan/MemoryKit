@@ -20,6 +20,7 @@ impl MemoryKitApp {
             .open(&mut open)
             .resizable(false)
             .collapsible(false)
+            .default_width(420.0)
             .show(ctx, |ui| {
                 ui.checkbox(
                     &mut self.draft.start_with_windows,

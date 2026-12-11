@@ -17,6 +17,17 @@
 - GUI：egui 主窗口、选项窗口、托盘菜单、开机自启、单实例、程序化生成图标。
 - 文档：PRD、架构设计、CLI 规范、UI 规范、测试计划、构建发布、路线图、项目规范、用户手册、任务清单。
 - CI：Linux 格式/静态检查/单元测试，Windows 全量构建；tag 触发 Release 草稿。
+- 文档审查：14 篇文档与代码逐项对账，修正路径、CI job 名、报告字段、目录树等 13 处不一致。
+
+### Changed
+
+- `optimize --quiet` 改为固定英文键 `recovered_bytes/optimized/excluded/failed`，不再随界面语言变化。
+- 选项窗口增加默认宽度 420，并移除与"仅 4 套内置图标"矛盾的"自定义"提示。
+
+### Fixed
+
+- CI 与 Release 去掉 `--locked`：锁文件尚未入库时该参数会让构建直接失败（锁文件入库后恢复，见 MK-016）。
+- README 中 `/?"` 的反引号残缺、报告字段名 `skipped` 与实现不符。
 
 ### Known Issues
 

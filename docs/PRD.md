@@ -207,6 +207,8 @@ Windows 的内存管理是"用得越多越好"的策略：空闲内存会被用�
 
 写入策略：临时文件 + 重命名（原子）；读取失败一律回退默认值。
 
+`config set` 使用的键名（`docs/CLI规范.md` 第 2.3 节）与 JSON 字段的对应关系：`auto-optimize` ↔ `auto_optimize_enabled`，其余键名只是把下划线换成连字符；`schema_version` 为只读字段，不提供 CLI 修改入口。
+
 ## 9. 成功指标
 
 | 指标 | 定义 | 1.0 目标 |
