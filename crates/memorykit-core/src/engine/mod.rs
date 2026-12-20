@@ -8,7 +8,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime};
 
 use crate::config::Config;
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::log_info;
 use crate::platform::Platform;
 use crate::types::{
@@ -113,6 +113,9 @@ impl Engine {
                     optimized: 1,
                     ..ProcessStats::default()
                 },
+                // 命中保护清单属于策略性拒绝：直接向上返回，让 CLI 以退出码 1 结束，
+                // 而不是混在“个别进程失败但整体成功”的统计里。
+                Err(err @ Error::Protected(_)) => return Err(err),
                 Err(err) => {
                     failures.push(OptimizeFailure {
                         pid,
@@ -142,7 +145,15 @@ impl Engine {
             }
         }
 
-        let after = self.platform.snapshot().unwrap_or(before);
+        // 二次快照失败时不能静默复用 before：否则报告会显示“回收 0 字节、使用率不变”，
+        // 看起来像一次成功的空操作。按既有约定记一条 pid=0 的失败明细（同 flush 失败）。
+        let after = match self.platform.snapshot() {
+            Ok(snapshot) => snapshot,
+            Err(err) => {
+                push_failure(&mut failures, 0, "memory snapshot", &err);
+                before
+            }
+        };
         let report = OptimizeReport {
             started_at,
             duration: clock.elapsed(),

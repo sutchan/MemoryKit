@@ -16,6 +16,8 @@ struct MockState {
     fail_optimize: Option<&'static str>,
     fail_flush: bool,
     excluded_hits: u32,
+    snapshot_calls: u32,
+    fail_snapshot_at: Option<u32>,
 }
 
 /// 可编程的假平台。
@@ -41,6 +43,8 @@ impl MockPlatform {
                 fail_optimize: None,
                 fail_flush: false,
                 excluded_hits: 0,
+                snapshot_calls: 0,
+                fail_snapshot_at: None,
             }),
         }
     }
@@ -72,6 +76,12 @@ impl MockPlatform {
         self
     }
 
+    /// 让第 `nth` 次快照读取失败（从 1 开始计数），用于验证“二次快照失败”的降级路径。
+    pub fn failing_snapshot_at(self, nth: u32) -> Self {
+        self.state.lock().unwrap().fail_snapshot_at = Some(nth);
+        self
+    }
+
     /// 让刷新列表失败（模拟未提权）。
     pub fn failing_flush(self) -> Self {
         self.state.lock().unwrap().fail_flush = true;
@@ -90,7 +100,11 @@ impl Platform for MockPlatform {
     }
 
     fn snapshot(&self) -> Result<MemorySnapshot> {
-        let state = self.state.lock().unwrap();
+        let mut state = self.state.lock().unwrap();
+        state.snapshot_calls += 1;
+        if Some(state.snapshot_calls) == state.fail_snapshot_at {
+            return Err(Error::win32("GlobalMemoryStatusEx", 1));
+        }
         Ok(MemorySnapshot {
             total_bytes: state.total_bytes,
             available_bytes: state.available_bytes,
@@ -142,8 +156,11 @@ impl Platform for MockPlatform {
     }
 
     fn empty_working_set(&self, pid: u32) -> Result<()> {
-        if pid == 4 {
-            return Err(Error::win32("K32EmptyWorkingSet", 5));
+        // 与 Windows 实现保持一致：先按 PID 查名字，命中保护清单直接拒绝。
+        if let Some(name) = mock_process_name(pid) {
+            if crate::safe_list::is_protected(name) {
+                return Err(Error::Protected(name.to_string()));
+            }
         }
         Ok(())
     }
@@ -170,4 +187,16 @@ impl Platform for MockPlatform {
 /// 供测试直接构造规则的工具函数。
 pub fn rules(raw: &str) -> ExclusionRules {
     ExclusionRules::parse(raw)
+}
+
+/// 模拟平台的“PID → 进程名”映射：用于验证单进程路径的保护清单校验。
+///
+/// 0/4 = System（保护）、8 = lsass.exe（保护）、12 = svchost.exe（后台）、其余视为普通进程。
+fn mock_process_name(pid: u32) -> Option<&'static str> {
+    match pid {
+        0 | 4 => Some("System"),
+        8 => Some("lsass.exe"),
+        12 => Some("svchost.exe"),
+        _ => None,
+    }
 }
