@@ -73,12 +73,14 @@ scripts/                本地轻量门禁（preflight.ps1，无需 Rust 工具�
 | [docs/构建与发布.md](docs/构建与发布.md) | 构建、CI、版本管理、发布检查清单 |
 | [docs/路线图.md](docs/路线图.md) | 0.1 → 2.0 里程碑 |
 | [docs/项目规范.md](docs/项目规范.md) | 代码、文档、提交、安全红线 |
+| [docs/开发准备清单.md](docs/开发准备清单.md) | 开发前置条件与逐项验收对照 |
 | [docs/用户手册.md](docs/用户手册.md) | 面向使用者的操作说明与 FAQ |
 | [docs/tasks.md](docs/tasks.md) | 任务唯一来源 |
+| [docs/tasks-done.md](docs/tasks-done.md) | 已完成任务归档 |
 
 ## 兼容性
 
-Windows 10 1809+ / Windows 11，x64。Windows 7/8.1 未做兼容承诺（未纳入 CI 验证）。
+Windows 10 1809+ / Windows 11，x64 与 ARM64。Windows 7 SP1 / 8.1 为 1.0 兼容目标，需真机验证（旧系统不经 CI，问题以真机实测为准）。
 
 ## 许可证
 

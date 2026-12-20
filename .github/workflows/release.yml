@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # 发版前强制校验：该 tag 对应的 commit 必须四个 CI job 全绿。
+      # 发版前强制校验：该 tag 对应的 commit 必须八个 CI 检查全绿。
       # 防止绕过 main 门禁直接打 tag 生成 Release。
       - name: 校验 CI 全绿
         shell: pwsh

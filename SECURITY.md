@@ -17,7 +17,7 @@
 
 `System`、`Idle`、`Registry`、`Memory Compression`、`Secure System`、`smss.exe`、`csrss.exe`、`wininit.exe`、`winlogon.exe`、`services.exe`、`lsass.exe`、`lsaiso.exe`、`fontdrvhost.exe`、`wudfhost.exe`、`dwm.exe`、`SecurityHealthService.exe`、`MsMpEng.exe`、`NisSrv.exe`。
 
-这份清单在代码中是硬约束（`crates/memorykit-core/src/platform/windows/safe_list.rs`），只能增不能减；删除条目需要独立的安全评审。
+这份清单在代码中是硬约束（`crates/memorykit-core/src/safe_list.rs`），只能增不能减；删除条目需要独立的安全评审。批量的 `optimize` 与 `optimize --pid <PID>` 共用同一份清单，后者即使被显式指定也会被拒绝（退出码 1）。
 
 ## 杀软误报
 
