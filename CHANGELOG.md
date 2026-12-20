@@ -23,6 +23,9 @@
 
 - `optimize --quiet` 改为固定英文键 `recovered_bytes/optimized/excluded/failed`，不再随界面语言变化。
 - 选项窗口增加默认宽度 420，并移除与"仅 4 套内置图标"矛盾的"自定义"提示。
+- 兼容性与分发目标落档：1.0 承诺 Win10 1809+/11 的 x64 与 ARM64，Win7 SP1/8.1 列入 1.0 兼容目标；安装包与 ARM64 产物从 1.1/2.0 提进 1.0（PRD Q-02/Q-03/Q-05、NFR-08、D-02、路线图、tasks 同步）。
+- 关键进程保护清单从 `platform/windows/safe_list.rs` 上移到 `memorykit-core/src/safe_list.rs`，供 mock 与引擎在非 Windows 构建下共用同一份数据。
+- 文档口径修正：Release 流水线注释改为八个 CI 检查；README 文档索引补入 `开发准备清单.md` 与 `tasks-done.md`；UI 规范结果行改为加粗不加色，与"颜色仅用于进度条"规则一致。
 
 ### Fixed
 
@@ -30,6 +33,10 @@
 - 首次 CI 全红：应用两轮共 19 处 rustfmt 差异、7 处 clippy `field_reassign_with_default`、Windows 构建的互斥体尾语句类型与图标数组索引错误。
 - 单元测试断言：`optimize_reports_freed_memory` 的 `optimized` 期望值由 120 修正为 119（默认排除 `explorer.exe`）。
 - 任务台账：`MK-201` 边界用例数由错误的 14 条修正为实际的 13 条；`MK-015` 检查数由 10 修正为 11；已完成项归档至 `docs/tasks-done.md`。
+- `optimize --pid <PID>` 绕过关键进程保护清单：单进程路径现在按 PID 查进程名（只读快照）并与批量路径共用 `safe_list`，命中即拒绝并以退出码 1 结束；枚举阶段也不再为保护进程打开只读句柄。
+- 优化后快照读取失败时曾静默复用优化前快照，报告会显示"回收 0 字节、使用率不变"的假结果；现改为记一条 `pid=0` / `name=memory snapshot` 的失败明细。
+- 选项窗口勾选"窗口置顶"后不生效（需重启）：现改为应用配置时立即下发窗口层级（FR-10）。
+- 托盘创建失败时，"启动隐藏"会让窗口永久不可见、"关闭最小化到托盘"会吞掉关闭动作；现在这两种行为都要求托盘存在。
 
 ### Added
 
