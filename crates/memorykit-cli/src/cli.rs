@@ -56,7 +56,7 @@ pub enum Command {
         #[arg(long)]
         include_services: bool,
 
-        /// 仅优化指定 PID
+        /// 仅优化指定 PID（命中关键进程保护清单时直接拒绝，退出码 1）
         #[arg(long, value_name = "PID")]
         pid: Option<u32>,
 

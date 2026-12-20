@@ -1,4 +1,5 @@
 use super::*;
+use crate::error::Error;
 use crate::platform::mock::MockPlatform;
 
 fn engine(platform: MockPlatform) -> Engine {
@@ -29,12 +30,45 @@ fn exclusions_are_reported() {
 fn single_pid_target_is_supported() {
     let mut engine = engine(MockPlatform::new());
     let options = OptimizeOptions {
-        target_pid: Some(4),
+        target_pid: Some(4242),
         ..OptimizeOptions::default()
     };
     let report = engine.optimize_with(options).unwrap();
-    assert_eq!(report.processes.failed, 1);
-    assert_eq!(report.failures.len(), 1);
+    assert_eq!(report.processes.scanned, 1);
+    assert_eq!(report.processes.optimized, 1);
+    assert!(report.failures.is_empty());
+}
+
+#[test]
+fn single_pid_target_refuses_protected_process() {
+    // PID 8 在模拟平台上被映射为 lsass.exe：单进程路径必须与批量路径共用保护清单，
+    // 且以策略性错误结束，而不是“个别进程失败但整体成功”。
+    let mut engine = engine(MockPlatform::new());
+    let options = OptimizeOptions {
+        target_pid: Some(8),
+        ..OptimizeOptions::default()
+    };
+    let err = engine
+        .optimize_with(options)
+        .expect_err("保护清单内的进程必须被拒绝");
+    assert!(matches!(err, Error::Protected(_)));
+    assert!(
+        err.user_message().contains("lsass.exe"),
+        "错误应指出命中的进程：{}",
+        err.user_message()
+    );
+}
+
+#[test]
+fn second_snapshot_failure_is_reported_instead_of_silently_zero() {
+    // 第 2 次快照（优化后）失败：报告必须留下可解释的失败明细，而不是假装回收 0 字节。
+    let mut engine = engine(MockPlatform::new().failing_snapshot_at(2));
+    let report = engine.optimize().unwrap();
+    assert!(report
+        .failures
+        .iter()
+        .any(|failure| failure.pid == 0 && failure.name == "memory snapshot"));
+    assert_eq!(report.system_freed_bytes(), 0);
 }
 
 #[test]

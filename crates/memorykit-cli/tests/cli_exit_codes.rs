@@ -1,6 +1,6 @@
 //! L2 端到端测试（退出码与配置持久化）。
 //!
-//! 覆盖 `docs/CLI规范.md` 第 4 节的四种退出码（0/1/2/3），
+//! 覆盖退出码 0/1/2（退出码 3 需要真实提权环境，由 `exit.rs` 单元测试覆盖），
 //! 以及旧版 `/` 参数兼容层的翻译结果。
 //!
 //! 平台隔离：子进程统一带 `MEMORYKIT_SIMULATE=1`，强制使用模拟平台，
@@ -46,6 +46,19 @@ fn config_set_rejects_out_of_range_value_with_code_two() {
     let sandbox = Sandbox::new("bad-value");
     let result = run(&sandbox, &["config", "set", "threshold-percent", "999"]);
     assert_eq!(result.code, 2, "越界取值应返回退出码 2");
+}
+
+#[test]
+fn protected_pid_exits_with_code_one() {
+    // 模拟平台把 PID 8 映射为 lsass.exe：单进程路径必须拒绝保护进程（FR-19）。
+    let sandbox = Sandbox::new("protected-pid");
+    let result = run(&sandbox, &["optimize", "--pid", "8"]);
+    assert_eq!(result.code, 1, "保护进程应返回退出码 1：{}", result.stderr);
+    assert!(
+        result.stderr.contains("受保护进程") && result.stderr.contains("lsass.exe"),
+        "stderr 应说明命中的进程：{}",
+        result.stderr
+    );
 }
 
 #[test]
