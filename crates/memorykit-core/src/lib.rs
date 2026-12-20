@@ -15,6 +15,7 @@ pub mod i18n;
 pub mod logging;
 pub mod platform;
 pub mod rules;
+pub mod safe_list;
 pub mod types;
 
 pub use config::Config;

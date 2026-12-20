@@ -9,8 +9,10 @@
 pub mod memory_info;
 pub mod privileges;
 pub mod processes;
-pub mod safe_list;
 pub mod syscalls;
+
+/// 保护清单已上移到跨平台模块（`crate::safe_list`），此处保留旧路径以兼容引用。
+pub use crate::safe_list;
 
 use crate::error::Result;
 use crate::types::{MemorySnapshot, OptimizeOptions, ProcessStats};

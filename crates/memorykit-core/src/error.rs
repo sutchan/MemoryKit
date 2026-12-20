@@ -30,6 +30,10 @@ pub enum Error {
     /// 权限不足，通常需要以管理员身份运行。
     #[error("权限不足：{0}")]
     PrivilegeDenied(&'static str),
+
+    /// 命中关键进程保护清单，拒绝执行（PRD FR-19 的硬约束）。
+    #[error("受保护进程（{0}），已跳过")]
+    Protected(String),
 }
 
 impl Error {
