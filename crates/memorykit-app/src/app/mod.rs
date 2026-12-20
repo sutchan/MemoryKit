@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+use eframe::egui;
 use memorykit_core::config::Config;
 use memorykit_core::i18n::Lang;
 use memorykit_core::types::MemorySnapshot;
@@ -113,7 +114,7 @@ impl MemoryKitApp {
     }
 
     /// 应用草稿配置：归一化、落盘、同步注册表与托盘。
-    pub(crate) fn apply_options(&mut self) {
+    pub(crate) fn apply_options(&mut self, ctx: &egui::Context) {
         let parsed_exclusions = memorykit_core::rules::ExclusionRules::parse(&self.exclusions_text);
         self.draft.exclusions = parsed_exclusions;
         let (normalized, warnings) = self.draft.clone().normalized();
@@ -153,12 +154,11 @@ impl MemoryKitApp {
             }
         }
 
-        self.apply_window_flags();
+        self.apply_window_flags(ctx);
         self.show_options = false;
     }
 
-    fn apply_window_flags(&self) {
-        // 置顶与“关闭行为”在下一帧由 update 生效，这里只更新引擎侧配置
+    fn apply_window_flags(&self, ctx: &egui::Context) {
         logging::write(
             logging::Level::Info,
             &format!(
@@ -168,6 +168,8 @@ impl MemoryKitApp {
                 self.config.exclusions.len()
             ),
         );
+        // FR-10 要求“开关立即生效”：置顶不能等下次启动，这里立刻下发一次窗口层级。
+        self.apply_window_level(ctx);
     }
 
     fn refresh_snapshot(&mut self) {

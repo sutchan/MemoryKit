@@ -148,7 +148,7 @@ impl MemoryKitApp {
             });
 
         if apply {
-            self.apply_options();
+            self.apply_options(ctx);
         }
         if cancel || !open {
             self.show_options = false;

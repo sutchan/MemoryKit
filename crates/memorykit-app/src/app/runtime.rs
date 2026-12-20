@@ -78,7 +78,7 @@ impl MemoryKitApp {
         }
     }
 
-    fn apply_window_level(&self, ctx: &egui::Context) {
+    pub(crate) fn apply_window_level(&self, ctx: &egui::Context) {
         let level = if self.config.always_on_top {
             egui::WindowLevel::AlwaysOnTop
         } else {
@@ -93,7 +93,8 @@ impl eframe::App for MemoryKitApp {
         if self.first_frame {
             self.first_frame = false;
             self.apply_window_level(ctx);
-            if self.config.hide_on_start {
+            // 托盘创建失败时不能隐藏：否则窗口既不可见、也没有托盘入口可以唤回。
+            if self.config.hide_on_start && self.tray.is_some() {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
             }
         }
@@ -115,6 +116,8 @@ impl eframe::App for MemoryKitApp {
             ctx.send_viewport_cmd(egui::ViewportCommand::Close);
         } else if ctx.input(|input| input.viewport().close_requested())
             && self.config.minimize_to_tray
+            // 没有托盘时点 X 必须真的关闭，否则窗口会“消失但进程还在”。
+            && self.tray.is_some()
         {
             ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
             ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
