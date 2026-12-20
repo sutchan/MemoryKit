@@ -3,15 +3,15 @@
 > 本文件是任务状态的**唯一来源**。按全局约定，当前清单只保留 `todo` / `doing` / `blocked` 任务与关键指标；`done` 条目即时归档到 `docs/tasks-done.md`，两处不重复。
 > 状态：`todo` / `doing` / `done` / `blocked`。估时单位：人日（0.5 = 半天）。
 
-## 当前快照（2026-12-11）
+## 当前快照（2026-12-17）
 
-- 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库 + 7 项开发前置任务（MK-026~032，详见 `docs/tasks-done.md`）。
-- 进行中：MK-021、MK-023、MK-025（见「跨模块补漏」）。
-- 阻塞：开发启动前的 13 项阻塞条目已登记在「开发前置准备」小节，其中 10 项已完成或已落地标准；剩余 3 项需人工决策或真机操作（MK-024 代码签名、MK-203 性能 profile、真机验收 MK-101/103~106）。
-- M0 出口条件：CI 四个 job 全绿（含 `--locked`）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）。
+- 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库 + 7 项开发前置任务（MK-026~032，详见 `docs/tasks-done.md`）；仓库可见性按 2026-12-17 决策保持公开（MK-025 已收尾）。
+- 进行中：MK-021、MK-023。
+- 阻塞：剩余 2 项需真机操作（MK-203 性能 profile、真机验收 MK-101/103~106）；MK-024 代码签名已于 2026-12-11 定为方案 A（不签名），归档见 `docs/tasks-done.md`。
+- M0 出口条件：CI 全部 job 全绿（当前 8 个，含 `--locked` 校验）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）；run 48804858573 八个 job 全绿。
 - **真机验收（2026-12-11，Windows 11 build 26100，管理员模式）**：CLI `status`/`--version`/`/?`/`config show|set`/越界钳制全部通过；`optimize --json` 扫描 435、优化 352、保护跳过 72、回收约 7.8 GiB；`optimize --flush --json` 的 `flushed_modified`/`purged_standby` 均为 `true`（FR-04 通过）。**ISSUE-06（单次优化 9.7s、`--flush` 17.4s）：NFR-03 已放宽为「500 进程规模下 P95 ≤15s」，实测已达标；瓶颈定位转为后续优化项。**
 - **代码签名决策（2026-12-11）**：MK-024 选方案 A（1.0 不签名），已归档至 `docs/tasks-done.md`。
-
+- **项目审查与修复（2026-12-17）**：修复 `optimize --pid` 绕过保护清单（FR-19 硬约束）、二次快照失败静默降级、置顶开关不即时生效、无托盘时隐藏/最小化导致窗口不可见四项；兼容性与分发目标落档（PRD Q-02/Q-03/Q-05、NFR-08、D-02），新增 MK-206~208。本地校验（Linux）：`cargo fmt --check`、`clippy -D warnings`、`test -p memorykit-core -p memorykit-cli` 全绿（31 + 34 项，含 15 项 L2）。
 - **CI 现状（run 48802529001）**：8 个 job 全部通过（preflight / fmt / test+clippy / coverage / audit / msrv / build-windows / Security audit）。覆盖率实测基线：行覆盖 79.45%（897/1129）、函数覆盖 83.57%（117/140），门槛 75 生效。
 
 
@@ -37,6 +37,9 @@
 | MK-203 | 性能指标达标 | todo | 2.5 | MK-201 | 冷启动 P95 ≤300ms / 常驻 ≤40MB / 包体积 ≤8MB / 单次优化 P95 ≤15s（NFR-03 已于 2026-12-11 放宽）；真机实测 9.7s 已达标，性能瓶颈定位作为后续优化项 |
 | MK-204 | 发布流水线跑通（tag → artifact → SHA256） | todo | 1 | M0+M1 出口 | Release 草稿含两个 exe + 校验和；发布前 CI 全绿校验生效 |
 | MK-205 | 英文 README 与截图 | todo | 0.5 | MK-204 | 补截图素材（当前 `README.en.md` 无任何截图）；首发说明完整 |
+| MK-206 | 安装包（Inno Setup + 静默安装参数） | todo | 1.5 | MK-204 | 1.0 交付（2026-12-16 决策）：安装 / 卸载 / 静默安装三项通过；卸载清理 `Run` 键与 `%APPDATA%\MemoryKit` |
+| MK-207 | ARM64 产物与真机冒烟 | todo | 1 | MK-204 | 1.0 交付（2026-12-16 决策）：交叉编译产出 `*-arm64.exe`；ARM64 真机上 `status`/`optimize`/GUI 冒烟通过 |
+| MK-208 | Windows 7 SP1 / 8.1 兼容验证 | todo | 1.5 | MK-204 | 1.0 目标（2026-12-16 决策）：真机上 `status`/`optimize`/GUI 可用；`windows-sys`/`winit`/`tray-icon` 无阻断问题，结论回写 PRD 风险表 |
 
 ## 跨模块补漏（原任务台账遗漏项）
 
@@ -45,7 +48,6 @@
 | MK-021 | 补齐需求-任务映射 | doing | 0.5 | — | MO-1（一次成功率 ≥99%）、MO-2（可解释率 100%）在测试计划第 5 节有可量化公式 |
 | MK-022 | 1.1 路线图补 ISSUE-02（TTC 字体） | todo | 0.1 | — | `docs/路线图.md` 1.1 节含 TTC 解析/随包字体条目 |
 | MK-023 | 源码行数回归 NFR-10 目标 | doing | 2 | MK-014 | 已拆 5 个（rules→160、processes→193、config→195、output 225→102、engine 242→220）；剩 engine 220（core 编排逻辑，低于硬上限 250，拆分风险高） |
-| MK-025 | 统一仓库可见性与规范 | doing | 0.1 | — | 仓库公开（已确认 `private: false`）；`docs/项目规范.md` §7.5 改为"保持公开，或按发布策略调整" |
 
 ## 开发前置准备（来自 `docs/开发准备清单.md` 阻塞项汇总）
 
@@ -64,7 +66,7 @@
 
 | ID | 问题 | 影响 | 处理 |
 | --- | --- | --- | --- |
-| ISSUE-01 | 本机无 Rust 工具链，代码未经本地编译验证 | 只能依赖 CI 往返验证 | 已由 MK-013/014 通过 CI 修复闭环；本机可装工具链提速 |
+| ISSUE-01 | 项目机（T5820）的 Rust 工具链半损坏：`stable-x86_64-pc-windows-gnu` 缺组件，`cargo` 调用会触发 rustup 重装退避死循环 | 本机跑不了 fmt/clippy/test | 已改用 Linux 云主机做本地校验（2026-12-17：fmt/clippy/test 全绿）；T5820 重装工具链后恢复本机校验 |
 | ISSUE-02 | `fonts.rs` 只支持单文件 TTF，`msyh.ttc` 不被采样 | 仅装雅黑的机器会降级英语 | MK-022 列入 1.1 |
 | ISSUE-03 | `tray-icon` 与 egui 事件循环兼容性未经真机验证 | 托盘菜单可能无响应 | MK-103 验证 |
 | ISSUE-04 | 未做代码签名 | 可能被 SmartScreen/AV 拦截 | MK-024 决策 |

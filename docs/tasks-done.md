@@ -2,6 +2,20 @@
 
 > 当前清单 `docs/tasks.md` 只保留未完成项；本文件归档已完成条目及其验收结论，只读维护。
 
+## 跨模块补漏（2026-12-17 归档）
+
+| ID | 任务 | 完成日期 | 结论 |
+| --- | --- | --- | --- |
+| MK-025 | 统一仓库可见性与规范 | 2026-12-17 | 仓库保持公开（用户确认 `private: false`）；`docs/项目规范.md` §7.5 改为"公开为 2026-12-17 确认的既定选择" |
+
+## 项目审查修复（2026-12-17，随审查即时完成，未单独开任务号）
+
+- **`optimize --pid` 补齐保护清单校验**：单进程路径按 PID 查名并与批量路径共用 `safe_list`，命中即拒绝（退出码 1）；枚举阶段不再为保护进程开只读句柄。新增用例 `single_pid_target_refuses_protected_process`。
+- **二次快照失败不再静默降级**：记录 `pid=0` / `name=memory snapshot` 失败明细，避免"回收 0 字节"的假结果。新增用例 `second_snapshot_failure_is_reported_instead_of_silently_zero`。
+- **置顶即时生效**：应用配置时下发 `WindowLevel`，满足 FR-10"开关立即生效"。
+- **无托盘时的窗口可见性兜底**：`hide_on_start` 与"关闭最小化到托盘"均要求托盘存在，避免窗口永久不可见。
+- 校验：Linux 上 `cargo fmt --check`、`cargo clippy -p core -p cli --all-targets -D warnings`、`cargo test -p core -p cli` 全绿（31 + 34 项，含 15 项 L2）。
+
 ## M0 · 0.1.0 基础实现（2026-12-11 归档）
 
 | ID | 任务 | 完成日期 | 结论 |
@@ -39,4 +53,3 @@
 | MK-030 | main 分支保护 | 2026-12-11 | 仓库设置已启用：7 项必需状态检查（strict）、要求 1 个审查、废弃陈旧审查、线性历史、禁止 force push 与删除分支；`restrictions` 为空、`enforce_admins=false`（单维护者仓库，管理员可绕过，见 MK-036） |
 | MK-031 | 覆盖率门槛 | 2026-12-11 | CI `coverage` job 产出 lcov artifact 并以 `--fail-under-lines` 阻断；实测基线行覆盖 79.45%（897/1129）、函数覆盖 83.57%（117/140），门槛收紧至 75（run 48802529001 通过） |
 | MK-032 | L2 CLI 端到端集成测试 | 2026-12-11 | 新增 `crates/memorykit-cli/tests/cli_json.rs`（JSON 字段契约、计数一致性、失败明细可解释性、`--quiet` 单行）与 `cli_exit_codes.rs`（四种退出码、旧版 `/` 参数兼容、配置读写与损坏回退）；子进程注入 `MEMORYKIT_SIMULATE=1` 强制模拟平台，Linux 与 Windows 结果一致，已接入 CI `test` 与 `build-windows` job |
-

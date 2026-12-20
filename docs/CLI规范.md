@@ -67,7 +67,7 @@ JSON 输出（字段固定，供脚本消费）：
 | `-f, --flush` | 同时刷新 Modified Page List 并清理 Standby List（需管理员） |
 | `--exclude <LIST>` | 追加排除进程；可重复；支持 `\|` 分隔与 `*` `?` 通配 |
 | `--include-services` | 包含服务与后台进程（需管理员） |
-| `--pid <PID>` | 只优化指定进程 |
+| `--pid <PID>` | 只优化指定进程；命中关键进程保护清单时直接拒绝（退出码 1，stderr 指明进程名） |
 | `--json` | 输出完整报告 JSON |
 | `--quiet` | 只输出一行 `key=value` 摘要，适合计划任务（键名固定英文，不随语言变化） |
 
@@ -103,7 +103,7 @@ JSON 报告字段：
 }
 ```
 
-`failures` 最多 32 条，元素为 `{pid, name, reason}`。刷新 Modified / Standby 失败时也会产生一条 `pid=0` 的条目，`name` 为 `modified page list` 或 `standby list`。
+`failures` 最多 32 条，元素为 `{pid, name, reason}`。以下情形也会产生一条 `pid=0` 或单进程条目：刷新 Modified / Standby 失败（`name` 为 `modified page list` 或 `standby list`）、优化后快照读取失败（`name` 为 `memory snapshot`，此时 `recovered_bytes` 与前后使用率均不可信，报告不再伪装成"回收 0 字节"）。
 
 `--quiet` 的输出形如：
 
@@ -166,6 +166,8 @@ memorykit config set exclusions "explorer.exe|dwm.exe"
 
 触发退出码 2 的情形：clap 解析失败（未知选项、类型不匹配）、`config set` 的未知键或越界取值、
 无法识别的旧版 `/X` 参数。
+
+触发退出码 1 的已知情形：进程枚举失败、配置/日志写入失败、`optimize --pid` 命中关键进程保护清单（stderr 会写明 `受保护进程（lsass.exe），已跳过`）。
 
 ## 5. 脚本示例
 
