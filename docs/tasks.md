@@ -6,13 +6,14 @@
 ## 当前快照（2026-12-17）
 
 - 已完成：M0 骨架的 17 项基础任务 + CI 全绿修复 + `Cargo.lock` 入库 + 7 项开发前置任务（MK-026~032，详见 `docs/tasks-done.md`）；仓库可见性按 2026-12-17 决策保持公开（MK-025 已收尾）。
-- 进行中：MK-021、MK-023。
+- 进行中：MK-023。
 - 阻塞：剩余 2 项需真机操作（MK-203 性能 profile、真机验收 MK-101/103~106）；MK-024 代码签名已于 2026-12-11 定为方案 A（不签名），归档见 `docs/tasks-done.md`。
 - M0 出口条件：CI 全部 job 全绿（当前 8 个，含 `--locked` 校验）+ `status`/`optimize` 可跑。run 48737891550 四个 job 全绿，`--locked` 校验通过；run 48752320749 五个 job 全绿（含 MSRV）；run 48804858573 八个 job 全绿。
 - **真机验收（2026-12-11，Windows 11 build 26100，管理员模式）**：CLI `status`/`--version`/`/?`/`config show|set`/越界钳制全部通过；`optimize --json` 扫描 435、优化 352、保护跳过 72、回收约 7.8 GiB；`optimize --flush --json` 的 `flushed_modified`/`purged_standby` 均为 `true`（FR-04 通过）。**ISSUE-06（单次优化 9.7s、`--flush` 17.4s）：NFR-03 已放宽为「500 进程规模下 P95 ≤15s」，实测已达标；瓶颈定位转为后续优化项。**
 - **代码签名决策（2026-12-11）**：MK-024 选方案 A（1.0 不签名），已归档至 `docs/tasks-done.md`。
 - **项目审查与修复（2026-12-17）**：修复 `optimize --pid` 绕过保护清单（FR-19 硬约束）、二次快照失败静默降级、置顶开关不即时生效、无托盘时隐藏/最小化导致窗口不可见四项；兼容性与分发目标落档（PRD Q-02/Q-03/Q-05、NFR-08、D-02），新增 MK-206~208。本地校验（Linux）：`cargo fmt --check`、`clippy -D warnings`、`test -p memorykit-core -p memorykit-cli` 全绿（31 + 34 项，含 15 项 L2）。
 - **CI 现状（run 48802529001）**：8 个 job 全部通过（preflight / fmt / test+clippy / coverage / audit / msrv / build-windows / Security audit）。覆盖率实测基线：行覆盖 79.45%（897/1129）、函数覆盖 83.57%（117/140），门槛 75 生效。
+- **MK-021（2026-12-21 归档）**：MO-1 一次成功率、MO-2 可解释率量化公式已落在 `docs/测试计划.md` §0（原任务文案"第 5 节"为旧编号漂移）；字段契约与失败原因由 L2 集成测试覆盖，结论归档见 `docs/tasks-done.md`。
 
 
 ## M1 · 0.5.0 基线齐平
@@ -45,7 +46,6 @@
 
 | ID | 任务 | 状态 | 估时 | 依赖 | 验收（可衡量） |
 | --- | --- | --- | --- | --- | --- |
-| MK-021 | 补齐需求-任务映射 | doing | 0.5 | — | MO-1（一次成功率 ≥99%）、MO-2（可解释率 100%）在测试计划第 5 节有可量化公式 |
 | MK-022 | 1.1 路线图补 ISSUE-02（TTC 字体） | todo | 0.1 | — | `docs/路线图.md` 1.1 节含 TTC 解析/随包字体条目 |
 | MK-023 | 源码行数回归 NFR-10 目标 | doing | 2 | MK-014 | 已拆 5 个（rules→160、processes→193、config→195、output 225→102、engine 242→220）；剩 engine 220（core 编排逻辑，低于硬上限 250，拆分风险高） |
 
